@@ -11,7 +11,7 @@ Target hardware: Raspberry Pi 4 Model B (4 GB). Architecture: ARM64. Image pipel
 - Flash one image and boot directly into Texting OS.
 - No desktop environment and no separate Raspberry Pi OS installation step.
 - Start the database and Texting administration service automatically.
-- Provide a LAN-only administration dashboard.
+- Provide a LAN-only administration dashboard.\n- Support wired Ethernet and onboard dual-band Wi-Fi through NetworkManager.
 - Keep components modular for future Android, API, identity, messaging and integration work.
 - Support reproducible local builds and GitHub Actions builds.
 
@@ -42,14 +42,14 @@ sudo bash build.sh
 
 The script downloads the upstream pi-gen ARM64 branch, adds the Texting OS stage and writes the compressed image into `deploy/`. It also creates a local maintenance-credentials file; keep that file private.
 
-Flash the resulting `.img.xz` using Raspberry Pi Imager → **Choose OS → Use custom**. Write it to the microSD card, insert it into the Pi 4, connect Ethernet and power on.
+Flash the resulting `.img.xz` using Raspberry Pi Imager → **Choose OS → Use custom**. Write it to the microSD card, insert it into the Pi 4, connect Ethernet or configure Wi-Fi on first boot, and power on.
 
 On first boot, the Pi initializes its local database credentials and application secret. From a device on the same LAN, open:
 
 - `http://texting-os.local:8080`, or
 - `http://<raspberry-pi-lan-ip>:8080` if mDNS is unavailable.
 
-Create the dashboard administrator account.
+Create the dashboard administrator account. For Wi-Fi, use `sudo nmtui` from a local console, or see `docs/development.md` for `nmcli` commands. The v0.1 dashboard does not yet include Wi-Fi configuration controls.
 
 ## GitHub Actions
 
