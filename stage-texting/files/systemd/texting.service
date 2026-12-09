@@ -1,0 +1,27 @@
+[Unit]
+Description=Texting OS messaging server and administration dashboard
+After=network.target postgresql.service texting-db-init.service
+Requires=postgresql.service texting-db-init.service
+
+[Service]
+Type=simple
+User=texting
+Group=texting
+WorkingDirectory=/opt/texting/app
+EnvironmentFile=/etc/texting/texting.env
+ExecStart=/opt/texting/venv/bin/uvicorn --app-dir /opt/texting/app main:app --host 0.0.0.0 --port 8080
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/texting
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target
