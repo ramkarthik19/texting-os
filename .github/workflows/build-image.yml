@@ -24,6 +24,7 @@ jobs:
           path: |
             deploy/*.img.xz
             deploy/*.bmap
+            deploy/*.sha256
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
