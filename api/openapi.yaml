@@ -1,0 +1,52 @@
+openapi: 3.1.0
+info:
+  title: Texting OS Local Administration API
+  version: 0.1.0
+  description: Initial local health and administrator metrics contract. Not the future mobile messaging API.
+servers:
+  - url: http://texting-os.local:8080
+    description: Trusted local network only; HTTP is not suitable for public deployment.
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Check application and database availability
+      security: []
+      responses:
+        '200':
+          description: Service health (status may be degraded if database is unavailable).
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database, version]
+                properties:
+                  status: {type: string, enum: [ok, degraded]}
+                  database: {type: boolean}
+                  version: {type: string}
+  /api/v1/admin/metrics:
+    get:
+      operationId: getAdminMetrics
+      summary: Read host metrics for the authenticated administrator dashboard
+      description: Requires the local dashboard session cookie. Not intended as a mobile client API.
+      responses:
+        '200':
+          description: Current host metrics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hostname: {type: string}
+                  cpu_percent: {type: number}
+                  memory_percent: {type: number}
+                  memory_used_gb: {type: number}
+                  memory_total_gb: {type: number}
+                  disk_percent: {type: number}
+                  disk_used_gb: {type: number}
+                  disk_total_gb: {type: number}
+                  uptime_seconds: {type: integer}
+                  database: {type: string}
+                  server_time: {type: string, format: date-time}
+        '401':
+          description: Administrator session required
