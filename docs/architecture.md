@@ -1,0 +1,28 @@
+# Architecture
+
+## Appliance model
+
+Texting OS is a headless ARM64 appliance image for Raspberry Pi 4. The image is generated from Raspberry Pi OS Lite using the upstream pi-gen pipeline plus the repository's `stage-texting` stage. It is not a desktop distribution.
+
+## Boot sequence
+
+1. Linux boots and systemd brings up networking and PostgreSQL.
+2. `texting-db-init.service` runs the idempotent first-boot script.
+3. The script creates a dedicated PostgreSQL role/database and generates per-device secrets under `/etc/texting/texting.env`.
+4. `texting.service` starts the FastAPI administration foundation and restarts it after unexpected failures.
+5. Avahi advertises the hostname for local `.local` discovery.
+
+## Current services
+
+- PostgreSQL: local database only.
+- FastAPI/Uvicorn: local administration web app on TCP 8080.
+- NetworkManager and Avahi: network management and local discovery.
+- UFW: default-deny inbound policy with private-LAN rules for dashboard and SSH.
+
+## Integration boundaries
+
+The Android app should communicate with a documented, versioned HTTP/WebSocket API. It must not connect to PostgreSQL directly. API authentication, user identities, conversation/message schema, delivery semantics, WebSocket lifecycle and cryptographic protocol are future design work. Do not assume the current dashboard session cookie is a mobile API authentication mechanism.
+
+## Planned service separation
+
+As the messaging system grows, keep these concerns independently testable: identity/authentication, device registration, conversation membership, message submission/delivery, key management, notifications, administration and observability. Avoid introducing distributed infrastructure until a measured need exists on the Pi 4 resource budget.
