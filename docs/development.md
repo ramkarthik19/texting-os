@@ -22,6 +22,25 @@ sudo bash build.sh
 
 The build fetches upstream pi-gen. The output image and a local maintenance credentials file are written to `deploy/`. Never commit or publish the credentials file.
 
+## Network setup
+
+Use a local console to configure Wi-Fi:
+
+```bash
+sudo nmtui
+```
+
+Choose **Activate a connection**, select the Wi-Fi network and enter its password. Alternatively:
+
+```bash
+nmcli radio wifi on
+nmcli device wifi list
+sudo nmcli device wifi connect "YOUR_SSID" password "YOUR_WIFI_PASSWORD"
+nmcli connection show --active
+```
+
+Keep Wi-Fi passwords out of shell history and support logs. Test Ethernet and Wi-Fi independently, then verify routing when both are connected.
+
 ## Test checklist
 
 - Image writes successfully to a supported microSD card.
