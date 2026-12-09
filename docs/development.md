@@ -17,7 +17,7 @@ python3 -m compileall -q stage-texting/files/app
 ## Build image
 
 ```bash
-sudo ./build.sh
+sudo bash build.sh
 ```
 
 The build fetches upstream pi-gen. The output image and a local maintenance credentials file are written to `deploy/`. Never commit or publish the credentials file.
