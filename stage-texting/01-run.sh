@@ -24,5 +24,12 @@ printf 'Texting OS 0.1\n' > /etc/issue
 printf 'Texting OS 0.1\n' > /etc/issue.net
 printf 'texting-os\n' > /etc/hostname
 grep -q '^127.0.1.1' /etc/hosts && sed -i 's/^127.0.1.1.*/127.0.1.1\ttexting-os/' /etc/hosts || printf '127.0.1.1\ttexting-os\n' >> /etc/hosts
+# NetworkManager manages both Ethernet and onboard Wi-Fi.
+install -d /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/10-texting-os-wifi.conf <<'NMCONF'
+[device]
+wifi.scan-rand-mac-address=yes
+NMCONF
+rfkill unblock wifi || true
 systemctl enable NetworkManager.service avahi-daemon.service postgresql.service ufw.service texting-db-init.service texting.service
 CHROOT
