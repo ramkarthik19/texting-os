@@ -12,6 +12,10 @@ Texting OS is a headless ARM64 appliance image for Raspberry Pi 4. The image is 
 4. `texting.service` starts the FastAPI administration foundation and restarts it after unexpected failures.
 5. Avahi advertises the hostname for local `.local` discovery.
 
+## Network connectivity
+
+NetworkManager manages both Raspberry Pi 4 Ethernet and onboard 2.4/5 GHz Wi-Fi. Ethernet obtains an address automatically from a DHCP-enabled router. Wi-Fi can be configured from a local console with `nmtui` or with `nmcli` during trusted local maintenance. The image sets the Wi-Fi regulatory country to India (`WPA_COUNTRY=IN`). NetworkManager stores configured credentials in protected system connection profiles. Both interfaces may be present simultaneously; route selection is handled by NetworkManager. The v0.1 dashboard does not yet provide Wi-Fi configuration controls.
+
 ## Current services
 
 - PostgreSQL: local database only.
