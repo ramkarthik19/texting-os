@@ -7,10 +7,11 @@ Texting OS is a headless ARM64 appliance image for Raspberry Pi 4. The image is 
 ## Boot sequence
 
 1. Linux boots and systemd brings up networking and PostgreSQL.
-2. `texting-db-init.service` runs the idempotent first-boot script.
-3. The script creates a dedicated PostgreSQL role/database and generates per-device secrets under `/etc/texting/texting.env`.
-4. `texting.service` starts the FastAPI administration foundation and restarts it after unexpected failures.
-5. Avahi advertises the hostname for local `.local` discovery.
+2. On Trixie, cloud-init's first-boot console wizard asks the owner to create a unique Linux maintenance account because the image deliberately contains no preset Linux password.
+3. `texting-db-init.service` runs the idempotent first-boot script.
+4. The script creates a dedicated PostgreSQL role/database and generates per-device secrets under `/etc/texting/texting.env`.
+5. `texting.service` starts the FastAPI administration foundation and restarts it after unexpected failures.
+6. Avahi advertises the hostname for local `.local` discovery.
 
 ## Network connectivity
 

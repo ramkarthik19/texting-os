@@ -20,7 +20,15 @@ python3 -m compileall -q stage-texting/files/app
 sudo bash build.sh
 ```
 
-The build fetches upstream pi-gen. The output image and a local maintenance credentials file are written to `deploy/`. Never commit or publish the credentials file.
+The build fetches upstream pi-gen. The output image, optional bmap file and SHA-256 checksum are written to `deploy/`. No generated Linux password is placed in the image artifact.
+
+## First boot
+
+1. Flash the image and connect a monitor and keyboard.
+2. Complete the Raspberry Pi OS Trixie first-boot console wizard to create a unique Linux maintenance user and password.
+3. Connect Ethernet, or configure Wi-Fi after login.
+4. Wait for the database initialization and Texting service to start.
+5. Open `http://texting-os.local:8080` from a device on the same trusted LAN and create the separate dashboard administrator account.
 
 ## Network setup
 
@@ -45,8 +53,9 @@ Keep Wi-Fi passwords out of shell history and support logs. Test Ethernet and Wi
 
 - Image writes successfully to a supported microSD card.
 - Pi 4 boots from the image with Ethernet connected.
+- Console first-boot wizard creates a unique Linux maintenance account; no shared default password exists.
 - `texting-os.local` resolves on the LAN (or use the device IP).
-- First-run setup creates the admin account once and cannot be repeated after setup.
+- First-run dashboard setup creates the admin account once and cannot be repeated after setup.
 - Dashboard sign-in and metrics work.
 - PostgreSQL and Texting services start after reboot.
 - UFW permits access from a private LAN and blocks other inbound traffic.
