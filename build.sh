@@ -24,9 +24,22 @@ else
   git -C "$PI_GEN_DIR" checkout arm64
   git -C "$PI_GEN_DIR" pull --ff-only origin arm64
 fi
+
+# pi-gen stages contain numbered sub-stage directories, not scripts at stage root.
 rm -rf "$PI_GEN_DIR/stage-texting"
 cp -a "$SCRIPT_DIR/stage-texting" "$PI_GEN_DIR/stage-texting"
-chmod 0755 "$PI_GEN_DIR/stage-texting/01-run.sh"
+mkdir -p "$PI_GEN_DIR/stage-texting/00-texting"
+mv "$PI_GEN_DIR/stage-texting/files" "$PI_GEN_DIR/stage-texting/00-texting/files"
+mv "$PI_GEN_DIR/stage-texting/01-run.sh" "$PI_GEN_DIR/stage-texting/00-texting/00-run.sh"
+mv "$PI_GEN_DIR/stage-texting/00-packages" "$PI_GEN_DIR/stage-texting/00-texting/00-packages"
+cat > "$PI_GEN_DIR/stage-texting/prerun.sh" <<'PRERUN'
+#!/usr/bin/env bash
+set -e
+if [[ ! -d "${ROOTFS_DIR}" ]]; then
+  copy_previous
+fi
+PRERUN
+chmod 0755 "$PI_GEN_DIR/stage-texting/prerun.sh" "$PI_GEN_DIR/stage-texting/00-texting/00-run.sh"
 
 LINUX_PASSWORD="$(openssl rand -hex 18)"
 cat > "$PI_GEN_DIR/config" <<CFG
