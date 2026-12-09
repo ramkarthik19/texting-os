@@ -11,7 +11,8 @@ Target hardware: Raspberry Pi 4 Model B (4 GB). Architecture: ARM64. Image pipel
 - Flash one image and boot directly into Texting OS.
 - No desktop environment and no separate Raspberry Pi OS installation step.
 - Start the database and Texting administration service automatically.
-- Provide a LAN-only administration dashboard.\n- Support wired Ethernet and onboard dual-band Wi-Fi through NetworkManager.
+- Provide a LAN-only administration dashboard.
+- Support wired Ethernet and onboard dual-band Wi-Fi through NetworkManager.
 - Keep components modular for future Android, API, identity, messaging and integration work.
 - Support reproducible local builds and GitHub Actions builds.
 
@@ -40,21 +41,23 @@ cd texting-os
 sudo bash build.sh
 ```
 
-The script downloads the upstream pi-gen ARM64 branch, adds the Texting OS stage and writes the compressed image into `deploy/`. It also creates a local maintenance-credentials file; keep that file private.
+The script downloads the upstream pi-gen ARM64 branch, adds the Texting OS stage and writes the compressed image into `deploy/`. It also writes a SHA-256 checksum beside the image. It does not generate or publish a default Linux password.
 
-Flash the resulting `.img.xz` using Raspberry Pi Imager → **Choose OS → Use custom**. Write it to the microSD card, insert it into the Pi 4, connect Ethernet or configure Wi-Fi on first boot, and power on.
+## First boot and administrator setup
 
-On first boot, the Pi initializes its local database credentials and application secret. From a device on the same LAN, open:
+1. Flash the `.img.xz` image using Raspberry Pi Imager → **Choose OS → Use custom**.
+2. Insert the microSD card, connect a monitor and keyboard, connect Ethernet if available, and power on the Pi 4.
+3. Complete the Raspberry Pi OS Trixie first-boot console wizard. Create your own Linux maintenance username and strong password when prompted. This account is used for local console administration and SSH.
+4. Wait for first-boot database initialization and the Texting services to finish starting.
+5. From a device on the same LAN, open `http://texting-os.local:8080`, or use `http://<raspberry-pi-lan-ip>:8080` if mDNS is unavailable.
+6. Create the separate Texting dashboard administrator account. Use a unique password of at least 14 characters.
 
-- `http://texting-os.local:8080`, or
-- `http://<raspberry-pi-lan-ip>:8080` if mDNS is unavailable.
-
-Create the dashboard administrator account. For Wi-Fi, use `sudo nmtui` from a local console, or see `docs/development.md` for `nmcli` commands. The v0.1 dashboard does not yet include Wi-Fi configuration controls.
+For Wi-Fi, use `sudo nmtui` from the local console, or see `docs/development.md` for `nmcli` commands. The v0.1 dashboard does not yet include Wi-Fi configuration controls.
 
 ## GitHub Actions
 
 - **Validate** runs shell syntax, Python compilation and repository layout checks on pushes and pull requests.
-- **Build image** is manually triggered and uploads the compressed image as a workflow artifact.
+- **Build image** is manually triggered and uploads the compressed image, optional bmap file and SHA-256 checksum as a workflow artifact.
 - Do not publish a release image until the build succeeds and it has been boot-tested on actual Raspberry Pi 4 hardware.
 
 ## Integration contract
@@ -66,7 +69,7 @@ Future public client/server APIs must be versioned under `/api/v1`, documented i
 ## Security and limitations
 
 - The dashboard uses HTTP and is intended for a trusted private LAN only. **Do not port-forward port 8080 or expose it to the public internet.**
-- SSH is a maintenance interface. Secure it separately and change the generated password after first boot.
+- SSH is enabled for maintenance. Use the unique Linux account created during first boot; do not reuse the dashboard password.
 - No production messaging protocol, public TLS/domain configuration, end-to-end encryption, push notifications or verified backup/restore is included.
 - This is an early development foundation. Do not store sensitive or production conversations on it.
 
