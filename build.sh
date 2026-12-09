@@ -28,7 +28,7 @@ rm -rf "$PI_GEN_DIR/stage-texting"
 cp -a "$SCRIPT_DIR/stage-texting" "$PI_GEN_DIR/stage-texting"
 chmod 0755 "$PI_GEN_DIR/stage-texting/01-run.sh"
 
-LINUX_PASSWORD="$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9' | head -c 28)"
+LINUX_PASSWORD="$(openssl rand -hex 18)"
 cat > "$PI_GEN_DIR/config" <<CFG
 IMG_NAME="Texting-OS-RPi4-v0.1"
 PI_GEN_RELEASE="Texting OS 0.1"
