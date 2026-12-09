@@ -1,0 +1,14 @@
+[Unit]
+Description=Texting OS first-boot database and secret initialization
+After=postgresql.service network-online.target
+Wants=network-online.target
+Requires=postgresql.service
+Before=texting.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/texting/texting-firstboot.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
