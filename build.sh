@@ -62,8 +62,13 @@ chmod 0600 "$DEPLOY_DIR/TEXTING-OS-CREDENTIALS.txt"
 cd "$PI_GEN_DIR"
 ./build.sh
 shopt -s nullglob
-images=("$PI_GEN_DIR"/deploy/Texting-OS-RPi4-v0.1*.img.xz "$PI_GEN_DIR"/deploy/Texting-OS-RPi4-v0.1*.img)
-if (( ${#images[@]} == 0 )); then echo "No matching image was generated." >&2; exit 1; fi
+# pi-gen prefixes the configured IMG_NAME with the build date.
+images=("$PI_GEN_DIR"/deploy/*Texting-OS-RPi4-v0.1*.img.xz "$PI_GEN_DIR"/deploy/*Texting-OS-RPi4-v0.1*.img)
+if (( ${#images[@]} == 0 )); then
+  echo "No matching image was generated. Contents of pi-gen deploy:" >&2
+  find "$PI_GEN_DIR/deploy" -maxdepth 1 -type f -printf '%f\n' >&2 || true
+  exit 1
+fi
 for image in "${images[@]}"; do cp -f "$image" "$DEPLOY_DIR/"; done
 cp -f "$PI_GEN_DIR"/deploy/*.bmap "$DEPLOY_DIR/" 2>/dev/null || true
 echo "Image build complete: $DEPLOY_DIR"
