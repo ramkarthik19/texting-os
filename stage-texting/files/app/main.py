@@ -67,8 +67,8 @@ def setup_submit(username: str = Form(...), password: str = Form(...), confirm: 
     if admin_exists():
         raise HTTPException(status_code=409, detail="Administrator already configured")
     username = username.strip()
-    if len(username) < 3 or len(username) > 80 or len(password) < 14 or len(password) > 200 or password != confirm:
-        raise HTTPException(status_code=400, detail="Invalid username or passwords do not match / are too short")
+    if len(username) < 3 or len(username) > 80 or len(password) < 14 or len(password.encode("utf-8")) > 72 or password != confirm:
+        raise HTTPException(status_code=400, detail="Username must be 3–80 characters; password must be 14–72 UTF-8 bytes and match")
     hashed = bcrypt.hashpw(password.encode(), bcrypt.gensalt(rounds=12)).decode()
     with engine.begin() as conn:
         conn.execute(text("INSERT INTO admin_account(username,password_hash) VALUES (:u,:p)"), {"u": username, "p": hashed})
@@ -85,7 +85,7 @@ def login_page(request: Request):
 def login_submit(request: Request, username: str = Form(...), password: str = Form(...)):
     with engine.connect() as conn:
         row = conn.execute(text("SELECT username,password_hash FROM admin_account WHERE username=:u"), {"u": username.strip()}).mappings().first()
-    if not row or not bcrypt.checkpw(password.encode(), row["password_hash"].encode()):
+    if not row or len(password.encode("utf-8")) > 72 or not bcrypt.checkpw(password.encode(), row["password_hash"].encode()):
         return HTMLResponse("<h2>Sign-in failed</h2><p>Invalid username or password.</p><a href='/login'>Try again</a>", status_code=401)
     request.session.clear()
     request.session["admin"] = row["username"]
