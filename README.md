@@ -37,7 +37,7 @@ Use an internet-connected **64-bit Debian/Ubuntu Linux machine**. Allow at least
 ```bash
 git clone https://github.com/ramkarthik19/texting-os.git
 cd texting-os
-sudo ./build.sh
+sudo bash build.sh
 ```
 
 The script downloads the upstream pi-gen ARM64 branch, adds the Texting OS stage and writes the compressed image into `deploy/`. It also creates a local maintenance-credentials file; keep that file private.
