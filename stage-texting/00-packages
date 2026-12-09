@@ -13,3 +13,5 @@ ufw
 avahi-daemon
 network-manager
 openssh-server
+wireless-regdb
+wpasupplicant
