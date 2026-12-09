@@ -1,0 +1,29 @@
+name: Build Raspberry Pi 4 image
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free build disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          sudo apt-get clean
+          df -h /
+      - name: Build image
+        run: sudo ./build.sh
+      - name: Publish image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Texting-OS-RPi4-v0.1-image
+          path: |
+            deploy/*.img.xz
+            deploy/*.bmap
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
