@@ -2,13 +2,15 @@
 
 ## v0.1 boundary
 
-This is a development-only LAN appliance foundation. The dashboard uses HTTP, the first-run flow has no production-grade CSRF/rate-limit controls, and there is no public TLS/reverse-proxy setup. Do not port-forward TCP 8080, expose the dashboard to the internet, or store sensitive/production conversations on this build.
+This is a development-only LAN appliance foundation. The dashboard uses HTTP, the first-run flow has no production-grade CSRF protection or login throttling, and there is no public TLS/reverse-proxy setup. Do not port-forward TCP 8080, expose the dashboard to the internet, or store sensitive/production conversations on this build.
 
-## Credentials
+## First-boot accounts and secrets
 
-The image build generates a Linux maintenance password and writes it to `deploy/TEXTING-OS-CREDENTIALS.txt` on the build machine. Protect this file and change the password after first boot. Device-specific database and session secrets are generated on first boot and stored in `/etc/texting/texting.env` with restricted permissions.
+The image does not contain a shared/default Linux password. Raspberry Pi OS Trixie's first-boot console wizard creates the Linux maintenance account and password on the device. The dashboard administrator is a separate account created through the local web setup page. Choose unique passwords for these accounts.
 
-Never commit credentials, private keys, database dumps or real user data. GitHub Actions artifacts should contain only the image and checksum, not local credential files.
+Device-specific database and session secrets are generated on first boot and stored in `/etc/texting/texting.env` with restricted permissions. The build artifact contains the image, optional bmap file and SHA-256 checksum only.
+
+Never commit credentials, private keys, database dumps or real user data.
 
 ## Before internet deployment
 
