@@ -1,0 +1,23 @@
+name: Validate
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shell syntax
+        run: bash -n build.sh stage-texting/01-run.sh stage-texting/files/scripts/texting-firstboot.sh
+      - name: Compile Python sources
+        run: python3 -m compileall -q stage-texting/files/app
+      - name: Check required image-builder files
+        run: |
+          test -f stage-texting/00-packages
+          test -f stage-texting/EXPORT_IMAGE
+          test -f stage-texting/files/app/main.py
+          test -f stage-texting/files/systemd/texting.service
+          test -f api/openapi.yaml
