@@ -1,79 +1,106 @@
 # Texting OS
 
-**A dedicated, headless operating-system image for the Texting self-hosted messaging project.**
+**A headless server platform for Raspberry Pi 4, built on Raspberry Pi OS Lite (64-bit).**
 
-Target hardware: Raspberry Pi 4 Model B (4 GB). Architecture: ARM64. Image pipeline: upstream [Raspberry Pi pi-gen](https://github.com/RPi-Distro/pi-gen).
+Texting OS is not a separate Linux distribution at this stage. It is a managed application and server layer installed on a supported Raspberry Pi OS Lite system. This keeps the kernel, firmware, drivers and base OS maintenance with the Raspberry Pi OS project while this repository focuses on the Texting services, dashboard, AI management layer and recovery tooling.
 
-> **Development status:** v0.1 is an early image-build source foundation. It is not a production messaging server. The image must be built and boot-tested before being called a verified release.
+> **Status:** Development foundation. The installer and services require validation on a physical Raspberry Pi 4 before this project can be called a production-ready appliance.
 
-## Goals
+## Supported target
 
-- Flash one image and boot directly into Texting OS.
-- No desktop environment and no separate Raspberry Pi OS installation step.
-- Start the database and Texting administration service automatically.
-- Provide a LAN-only administration dashboard.
-- Support wired Ethernet and onboard dual-band Wi-Fi through NetworkManager.
-- Keep components modular for future Android, API, identity, messaging and integration work.
-- Support reproducible local builds and GitHub Actions builds.
+- Raspberry Pi 4 Model B (4 GB target)
+- Raspberry Pi OS Lite, 64-bit / ARM64
+- Headless operation; no desktop environment
+- Ethernet recommended for initial provisioning
+- Private LAN access only; no public port forwarding
 
-## Repository layout
+## What exists today
 
-```text
-.github/workflows/       CI validation and manual image build
-api/                     Versioned OpenAPI contract
-docs/                    Architecture, development and security notes
-stage-texting/           Custom pi-gen stage
-  files/app/             Admin/backend foundation
-  files/scripts/         First-boot initialization
-  files/systemd/         Boot services
-build.sh                 Build the complete SD-card image
-config.example           Example pi-gen configuration
-VERSION                  OS source version
-```
+- FastAPI administration dashboard foundation
+- PostgreSQL-backed administrator setup and system metrics
+- One-time first-run dashboard setup token
+- CSRF protection, session cookies and basic login/setup throttling
+- Dedicated unprivileged application service account
+- Initial Raspberry Pi OS Lite installer and systemd service definition
+- Architecture, provisioning and security documentation
 
-## Build the bootable image
+## What is not implemented yet
 
-Use an internet-connected **64-bit Debian/Ubuntu Linux machine**. Allow at least 40 GB free disk space. The build requires root privileges for pi-gen.
+- User registration, phone-number identity or OTP
+- 1:1 or group messaging, WebSockets, delivery receipts or push notifications
+- End-to-end encryption
+- AI model integration or a privileged AI executor
+- Signed OTA release pipeline and tested rollback
+- HTTPS/public remote administration
+- Verified automated backup and restore
+- Physical Raspberry Pi 4 hardware validation
+
+Do not store production conversations or sensitive data on this development build.
+
+## Prepare Raspberry Pi OS Lite
+
+1. Download **Raspberry Pi OS Lite (64-bit)** from the [official Raspberry Pi OS downloads](https://www.raspberrypi.com/software/operating-systems/).
+2. Use Raspberry Pi Imager to write the image to a microSD card.
+3. In Imager OS customisation, create a unique Linux username and strong password, set hostname to `texting-os`, set locale/timezone, and preferably configure an SSH public key. Configure Wi-Fi here only if Ethernet will not be used.
+4. Boot the Pi and connect over Ethernet or the configured Wi-Fi. Confirm SSH/local-console access before installing anything.
+5. Clone this repository on the Pi.
+
+Do not assume a default `pi` Linux account exists. Do not put passwords, private keys or API credentials in the repository.
+
+## Install Texting OS
+
+From the repository root:
 
 ```bash
-git clone https://github.com/ramkarthik19/texting-os.git
-cd texting-os
-sudo bash build.sh
+sudo bash install.sh
 ```
 
-The script checks out the exact upstream pi-gen commit recorded in `pi-gen.lock`, adds the native-layout Texting OS stage and writes the compressed image into `deploy/`. It writes a SHA-256 checksum and build manifest beside each image. It does not generate or publish a default Linux password.
+The installer checks the OS identity, ARM64 architecture and Raspberry Pi 4 model before making changes. It asks for confirmation when run interactively. For deliberate non-interactive use, set `TEXTING_INSTALL_CONFIRM=yes` in the invoking environment.
 
-## First boot and administrator setup
+It installs PostgreSQL and Python runtime packages, creates a locked `texting` service account, generates device-specific database/session secrets, installs the application into a versioned release directory and configures a systemd service. Re-running it preserves the existing database password, application secret and setup token.
 
-1. Flash the `.img.xz` image using Raspberry Pi Imager → **Choose OS → Use custom**.
-2. Insert the microSD card, connect a monitor and keyboard, connect Ethernet if available, and power on the Pi 4.
-3. Use Raspberry Pi Imager's OS customisation before writing the card to create a unique Linux username/password and, preferably, install your SSH public key. The Trixie first-boot account flow in this image has not yet been hardware-verified; do not assume an interactive wizard will appear.
-4. Wait for first-boot database initialization and the Texting services to finish starting.
-5. From a device on the same LAN, open `http://texting-os.local:8080`, or use `http://<raspberry-pi-lan-ip>:8080` if mDNS is unavailable.
-6. Read the one-time dashboard setup token from the local console, or use `sudo cat /var/lib/texting/setup.token` over SSH. Enter it at the setup page and create the separate Texting dashboard administrator account. Use a unique password of at least 14 characters. The token is consumed after successful setup.
+The installer does **not** change Wi-Fi, SSH, firewall rules, router settings or OS unattended-upgrade policy. Review those separately. Keep port 8080 on a trusted private LAN; do not port-forward it.
 
-For Wi-Fi, use `sudo nmtui` from the local console, or see `docs/development.md` for `nmcli` commands. The v0.1 dashboard does not yet include Wi-Fi configuration controls.
+After installation:
 
-## First-run security\n\nDashboard first-run setup requires a one-time per-device token generated during first boot. The token is displayed on the local console and is readable by root over SSH. CSRF tokens are required on dashboard forms; login and setup attempts are throttled per source address in the running application process. These controls are an Alpha hardening step, not a substitute for HTTPS, persistent rate limiting or a full security review.\n\n## GitHub Actions
+- Dashboard: `http://texting-os.local:8080` or `http://<pi-lan-ip>:8080`
+- First-run token: `sudo cat /var/lib/texting/setup.token`
+- Service status: `sudo systemctl status texting`
+- Logs: `sudo journalctl -u texting -f`
 
-- **Validate** runs shell syntax, Python compilation and repository layout checks on pushes and pull requests.
-- **Build image** is manually triggered and uploads the compressed image, optional bmap file and SHA-256 checksum as a workflow artifact.
-- Do not publish a release image until the build succeeds and it has been boot-tested on actual Raspberry Pi 4 hardware.
+Create the separate dashboard administrator using the one-time token. Use a unique password of at least 14 characters.
 
-## Integration contract
+## Operations
 
-The initial API contract is in [api/openapi.yaml](api/openapi.yaml). It currently covers health and administrator-only system metrics. Android registration, authentication, user-to-user messaging, WebSockets, push notifications and end-to-end encryption are not implemented.
+```bash
+sudo systemctl status texting
+sudo systemctl restart texting
+sudo journalctl -u texting -n 100 --no-pager
+curl --fail http://127.0.0.1:8080/api/v1/health
+```
 
-Future public client/server APIs must be versioned under `/api/v1`, documented in OpenAPI and covered by integration tests. Android clients must not couple directly to database tables or internal service implementation.
+PostgreSQL is intended to remain local to the Pi. The web application runs as the unprivileged `texting` user; it must not run as root.
 
-## Security and limitations
+## Security and update policy
 
-- The dashboard uses HTTP and is intended for a trusted private LAN only. **Do not port-forward port 8080 or expose it to the public internet.**
-- SSH is enabled for maintenance. Use the unique Linux account created during first boot; do not reuse the dashboard password.
-- No production messaging protocol, public TLS/domain configuration, end-to-end encryption, push notifications or verified backup/restore is included.
-- This is an early development foundation. Do not store sensitive or production conversations on it.
+- Dashboard HTTP is for a trusted private LAN only.
+- Do not expose TCP 8080 to the public internet.
+- Keep the Linux maintenance account separate from the dashboard administrator.
+- The AI agent, when implemented, must run unprivileged. Sensitive system changes must require explicit owner approval through a narrow, audited executor. No unrestricted model-to-root shell.
+- Application updates and base OS package updates will be separate channels.
+- Do not call an update system production-ready until signed artifacts, backup/restore and rollback have been tested.
 
-See [docs/architecture.md](docs/architecture.md), [docs/development.md](docs/development.md), [docs/integrations.md](docs/integrations.md) and [docs/security.md](docs/security.md).
+See [architecture decision](docs/architecture-decision-raspberry-pi-os-lite.md), [architecture](docs/architecture.md), [installation and provisioning](docs/installation-and-provisioning.md), [security](docs/security.md) and [development](docs/development.md).
+
+## Development and validation
+
+The GitHub Actions **Validate** workflow checks shell syntax, Python compilation, backend tests and required repository files. It does not install the system on a Raspberry Pi, build a boot image or prove hardware behaviour.
+
+A successful CI run is not a hardware test. Before a release, test fresh installation, repeat installation, reboot, Ethernet/Wi-Fi, dashboard setup, service recovery, backup/restore and update rollback on the actual target Pi 4. Record the tested commit and test results.
+
+## Legacy image builder
+
+The previous custom pi-gen image pipeline and its draft Phase 1 pull request are retained for reference. They are not the primary installation path for this architecture and should not be merged as a substitute for the Lite-based installer.
 
 ## License
 

@@ -1,17 +1,29 @@
 # Security status and operating guidance
 
-## v0.1 boundary
+## Current development boundary
 
-This is a development-only LAN appliance foundation. The dashboard still uses HTTP on the trusted LAN and has no public TLS/reverse-proxy setup. The Alpha branch adds CSRF tokens, per-process login/setup throttling and a one-time first-run setup token. Rate-limit state is not persistent or shared across multiple application workers. Do not port-forward TCP 8080, expose the dashboard to the internet, or store sensitive/production conversations on this build.
+Texting OS is an early development server platform. The dashboard uses HTTP and is intended only for a trusted private LAN. Do not port-forward TCP 8080 or expose the dashboard to the public internet. The existing application includes CSRF tokens, per-process login/setup throttling, session cookies and a one-time dashboard setup token. Throttling is in-memory and resets when the application restarts.
 
-## First-boot accounts and secrets
+The Raspberry Pi OS Linux owner account is created by the owner during Raspberry Pi Imager customisation. The dashboard administrator is a separate account created through the setup page using the device-specific token at `/var/lib/texting/setup.token`. Retrieve it using `sudo cat /var/lib/texting/setup.token`.
 
-The image does not contain a shared/default Linux password. Raspberry Pi OS Trixie's first-boot console wizard creates the Linux maintenance account and password on the device. The dashboard administrator is a separate account created through the local web setup page using a one-time per-device setup token displayed on the local console. Over SSH, an administrator can retrieve it with `sudo cat /var/lib/texting/setup.token`. The token is removed after successful account creation. Choose unique passwords for these accounts.
+## Installer security model
 
-Device-specific database and session secrets are generated on first boot and stored in `/etc/texting/texting.env` with restricted permissions. The build artifact contains the image, optional bmap file and SHA-256 checksum only.
+- The installer refuses unsupported OS identities, non-ARM64 systems and non-Pi-4 boards.
+- It generates a random database password and application signing secret on the device.
+- The database password is stored root-only at `/etc/texting/db-password`; the application environment file is root-owned and group-readable by the service account.
+- PostgreSQL is intended to be accessed locally only.
+- FastAPI/Uvicorn runs as the locked, unprivileged `texting` account, not root.
+- The installer does not change SSH, networking, firewall rules or OS update policy.
+- Re-running the installer must preserve secrets and data. If required credential state is missing, it should stop rather than silently rotate credentials.
+
+## AI management security (required before implementation)
+
+The AI agent must run unprivileged. System changes must be represented as typed, allowlisted actions and executed by a small local privileged broker. Require explicit owner approval for package installation/removal, firewall or network changes, service restarts, writes outside approved workspaces, updates, reboots and destructive operations. Record an audit trail. Do not expose a root API on the LAN and never give a model an unrestricted root shell.
+
+Cloud model credentials, if used, must be supplied by the owner and stored separately from ChatGPT app login credentials. The agent should retain basic local diagnostics when the model provider is unavailable.
+
+## Before production or internet deployment
+
+Required work includes HTTPS with certificate renewal, secure cookie settings, persistent rate limiting, username validation and log sanitisation, audit logging, firewall review, SSH key-based maintenance, encrypted backups with restore drills, signed update artifacts, rollback tests, dependency scanning, threat modelling and penetration testing. Messaging additionally requires a reviewed end-to-end encryption design and key verification model.
 
 Never commit credentials, private keys, database dumps or real user data.
-
-## Before internet deployment
-
-Required work includes HTTPS with certificate renewal, secure session/cookie settings, CSRF protection, login throttling, audit logging, firewall review, SSH key-only maintenance, automated encrypted backups with restore drills, security updates, threat modelling, dependency scanning and penetration testing. Messaging additionally requires a reviewed end-to-end encryption design and key verification model.
