@@ -64,6 +64,12 @@ if [[ ! -s "$SETUP_TOKEN_FILE" ]]; then
   chmod 0640 "$TOKEN_TMP"
   sync "$TOKEN_TMP"
   mv -f "$TOKEN_TMP" "$SETUP_TOKEN_FILE"
+fi
+
+# Re-display an unconsumed token on every boot so an interrupted first boot
+# cannot strand a headless owner who has not yet connected over SSH.
+if [[ -s "$SETUP_TOKEN_FILE" ]]; then
+  SETUP_TOKEN="$(cat "$SETUP_TOKEN_FILE")"
   {
     echo
     echo "Texting OS first-run dashboard setup"
