@@ -25,12 +25,12 @@ fi
 # Send the password through psql's stdin variable mechanism, not argv where
 # it could be exposed in the process list.
 if ! runuser -u postgres -- psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='texting_app'" | grep -q 1; then
-  runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v db_password="$DB_PASSWORD" <<'SQL'
-CREATE ROLE texting_app LOGIN PASSWORD :'db_password';
+  runuser -u postgres -- psql -v ON_ERROR_STOP=1 <<SQL
+CREATE ROLE texting_app LOGIN PASSWORD '${DB_PASSWORD}';
 SQL
 else
-  runuser -u postgres -- psql -v ON_ERROR_STOP=1 -v db_password="$DB_PASSWORD" <<'SQL'
-ALTER ROLE texting_app WITH LOGIN PASSWORD :'db_password';
+  runuser -u postgres -- psql -v ON_ERROR_STOP=1 <<SQL
+ALTER ROLE texting_app WITH LOGIN PASSWORD '${DB_PASSWORD}';
 SQL
 fi
 
