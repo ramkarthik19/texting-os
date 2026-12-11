@@ -19,12 +19,23 @@ apt-get install -y coreutils quilt parted qemu-user-binfmt debootstrap zerofree 
 mkdir -p "$WORK_DIR" "$DEPLOY_DIR"
 # Do not let a previous build's image be mistaken for the output of this run.
 rm -f "$DEPLOY_DIR"/*Texting-OS-RPi4-v0.1*.img "$DEPLOY_DIR"/*Texting-OS-RPi4-v0.1*.img.xz "$DEPLOY_DIR"/*Texting-OS-RPi4-v0.1*.bmap "$DEPLOY_DIR"/*Texting-OS-RPi4-v0.1*.sha256
+# Pin pi-gen to a reviewed commit so upstream branch movement cannot
+# silently change the generated operating system.
+source "$SCRIPT_DIR/pi-gen.lock"
+if [[ ! "$PI_GEN_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Invalid PI_GEN_COMMIT in pi-gen.lock" >&2
+  exit 1
+fi
 if [[ ! -d "$PI_GEN_DIR/.git" ]]; then
-  git clone --depth 1 --branch arm64 https://github.com/RPi-Distro/pi-gen.git "$PI_GEN_DIR"
-else
-  git -C "$PI_GEN_DIR" fetch origin arm64
-  git -C "$PI_GEN_DIR" checkout arm64
-  git -C "$PI_GEN_DIR" pull --ff-only origin arm64
+  git init "$PI_GEN_DIR"
+  git -C "$PI_GEN_DIR" remote add origin "$PI_GEN_REPOSITORY"
+fi
+git -C "$PI_GEN_DIR" fetch --depth 1 origin "$PI_GEN_COMMIT"
+git -C "$PI_GEN_DIR" checkout --detach FETCH_HEAD
+actual_pi_gen_sha="$(git -C "$PI_GEN_DIR" rev-parse HEAD)"
+if [[ "$actual_pi_gen_sha" != "$PI_GEN_COMMIT" ]]; then
+  echo "pi-gen checkout does not match pi-gen.lock" >&2
+  exit 1
 fi
 
 # pi-gen stages contain numbered sub-stage directories, not scripts at stage root.
@@ -76,8 +87,25 @@ for image in "${images[@]}"; do cp -f "$image" "$DEPLOY_DIR/"; done
 for map in "$PI_GEN_DIR"/deploy/*Texting-OS-RPi4-v0.1*.bmap; do
   [[ -e "$map" ]] && cp -f "$map" "$DEPLOY_DIR/"
 done
-(
-  cd "$DEPLOY_DIR"
-  sha256sum "$(basename "${images[0]}")" > "$(basename "${images[0]}").sha256"
-)
+
+repo_commit="$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || echo unknown)"
+for image in "${images[@]}"; do
+  image_name="$(basename "$image")"
+  image_path="$DEPLOY_DIR/$image_name"
+  image_sha="$(sha256sum "$image_path" | awk '{print $1}')"
+  printf '%s  %s\\n' "$image_sha" "$image_name" > "$DEPLOY_DIR/$image_name.sha256"
+  cat > "$DEPLOY_DIR/$image_name.build-manifest.json" <<MANIFEST
+{
+  "product": "Texting OS",
+  "version": "0.1.0",
+  "architecture": "arm64",
+  "target": "Raspberry Pi 4",
+  "source_commit": "$repo_commit",
+  "pi_gen_commit": "$actual_pi_gen_sha",
+  "image_file": "$image_name",
+  "image_sha256": "$image_sha",
+  "built_at_utc": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+}
+MANIFEST
+done
 echo "Image build complete: $DEPLOY_DIR"
