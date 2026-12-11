@@ -9,7 +9,7 @@ User=texting
 Group=texting
 WorkingDirectory=/opt/texting/app
 EnvironmentFile=/etc/texting/texting.env
-ExecStart=/opt/texting/venv/bin/uvicorn --app-dir /opt/texting/app main:app --host 0.0.0.0 --port 8080
+ExecStart=/opt/texting/venv/bin/uvicorn --app-dir /opt/texting/app main:app --host=${TEXTING_HOST} --port=${TEXTING_PORT}
 Restart=on-failure
 RestartSec=5
 TimeoutStopSec=20
