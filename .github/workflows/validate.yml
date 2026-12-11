@@ -36,13 +36,16 @@ jobs:
           python -m pip install -r stage-texting/00-texting/files/app/requirements.txt
           python -m pip install -r requirements-dev.txt
       - name: Check shell syntax
-        run: bash -n build.sh stage-texting/00-texting/00-run.sh stage-texting/00-texting/files/scripts/texting-firstboot.sh stage-texting/prerun.sh
+        run: bash -n install.sh build.sh stage-texting/00-texting/00-run.sh stage-texting/00-texting/files/scripts/texting-firstboot.sh stage-texting/prerun.sh
       - name: Compile Python sources
         run: python -m compileall -q stage-texting/00-texting/files/app tests
       - name: Run backend security tests
         run: pytest -q
       - name: Check required image-builder files
         run: |
+          test -f install.sh
+          test -f packaging/systemd/texting.service
+          test -f docs/installation-and-provisioning.md
           test -f stage-texting/00-texting/00-packages
           test -f stage-texting/EXPORT_IMAGE
           test -f stage-texting/00-texting/files/app/main.py
