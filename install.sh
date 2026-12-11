@@ -4,7 +4,6 @@
 set -Eeuo pipefail
 umask 077
 
-APP_NAME="Texting OS"
 REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 VERSION="$(tr -d '[:space:]' < "${REPO_ROOT}/VERSION")"
 APP_ROOT="/opt/texting"
@@ -17,7 +16,6 @@ DB_PASSWORD_FILE="${CONFIG_DIR}/db-password"
 SETUP_TOKEN_FILE="${DATA_DIR}/setup.token"
 SERVICE_FILE="/etc/systemd/system/texting.service"
 LOG_FILE="/var/log/texting-install.log"
-DRY_RUN=0
 
 if [[ "${1:-}" == "--help" ]]; then
   cat <<'HELP'
@@ -67,7 +65,7 @@ fi
 export DEBIAN_FRONTEND=noninteractive
 log "Installing required OS packages."
 apt-get update
-apt-get install -y --no-install-recommends python3 python3-venv postgresql postgresql-contrib ca-certificates curl
+apt-get install -y --no-install-recommends python3 python3-venv postgresql postgresql-contrib ca-certificates curl openssl rsync
 
 log "Creating service account and persistent directories."
 if ! id texting >/dev/null 2>&1; then
@@ -78,6 +76,9 @@ install -d -o root -g root -m 0755 "$CONFIG_DIR"
 install -d -o texting -g texting -m 0750 "$DATA_DIR"
 install -d -o root -g root -m 0755 "$RELEASE_DIR"
 
+if [[ ! -s "$DB_PASSWORD_FILE" && -s "$ENV_FILE" ]]; then
+  die "Existing installation has config but no database password file. Refusing to rotate credentials automatically; restore /etc/texting/db-password from backup."
+fi
 if [[ ! -s "$DB_PASSWORD_FILE" ]]; then
   openssl rand -hex 32 > "${DB_PASSWORD_FILE}.tmp"
   chown root:root "${DB_PASSWORD_FILE}.tmp"
