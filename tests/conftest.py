@@ -4,7 +4,7 @@ from pathlib import Path
 
 os.environ.setdefault("TEXTING_DATABASE_URL", "postgresql+psycopg://postgres:postgres@127.0.0.1:5432/texting_test")
 os.environ.setdefault("TEXTING_SECRET_KEY", "test-only-secret-key-not-for-production")
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stage-texting" / "files" / "app"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stage-texting" / "00-texting" / "files" / "app"))
 
 import pytest
 from fastapi.testclient import TestClient
