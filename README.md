@@ -47,7 +47,7 @@ The script checks out the exact upstream pi-gen commit recorded in `pi-gen.lock`
 
 1. Flash the `.img.xz` image using Raspberry Pi Imager → **Choose OS → Use custom**.
 2. Insert the microSD card, connect a monitor and keyboard, connect Ethernet if available, and power on the Pi 4.
-3. Complete the Raspberry Pi OS Trixie first-boot console wizard. Create your own Linux maintenance username and strong password when prompted. This account is used for local console administration and SSH.
+3. Use Raspberry Pi Imager's OS customisation before writing the card to create a unique Linux username/password and, preferably, install your SSH public key. The Trixie first-boot account flow in this image has not yet been hardware-verified; do not assume an interactive wizard will appear.
 4. Wait for first-boot database initialization and the Texting services to finish starting.
 5. From a device on the same LAN, open `http://texting-os.local:8080`, or use `http://<raspberry-pi-lan-ip>:8080` if mDNS is unavailable.
 6. Read the one-time dashboard setup token from the local console, or use `sudo cat /var/lib/texting/setup.token` over SSH. Enter it at the setup page and create the separate Texting dashboard administrator account. Use a unique password of at least 14 characters. The token is consumed after successful setup.
