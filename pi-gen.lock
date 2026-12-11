@@ -1,0 +1,3 @@
+PI_GEN_REPOSITORY=https://github.com/RPi-Distro/pi-gen.git
+PI_GEN_BRANCH=arm64
+PI_GEN_COMMIT=ac7da68984dee90bee0e581a3dd2af067ec824bd
