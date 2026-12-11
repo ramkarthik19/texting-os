@@ -1,66 +1,63 @@
 # Development
 
-## Requirements
+## Target environment
 
-- 64-bit Debian or Ubuntu build host with internet access.
-- At least 40 GB free disk space recommended.
-- Root/sudo access for pi-gen and image filesystem operations.
-- Raspberry Pi 4 Model B and a spare microSD card for hardware validation.
+- Raspberry Pi 4 Model B (4 GB target)
+- Raspberry Pi OS Lite (64-bit), ARM64
+- Headless; no desktop environment
+- Ethernet recommended for initial provisioning
+- A spare microSD card and physical Pi 4 are required for hardware validation
 
-## Local validation
+## Repository validation
 
-```bash
-bash -n build.sh stage-texting/01-run.sh stage-texting/files/scripts/texting-firstboot.sh
-python3 -m compileall -q stage-texting/files/app
-```
-
-## Build image
+Run the static checks and backend tests on a development machine:
 
 ```bash
-sudo bash build.sh
+bash -n install.sh build.sh
+python3 -m compileall -q stage-texting/00-texting/files/app tests
+python3 -m pip install -r stage-texting/00-texting/files/app/requirements.txt
+python3 -m pip install -r requirements-dev.txt
+pytest -q
 ```
 
-The build fetches upstream pi-gen. The output image, optional bmap file and SHA-256 checksum are written to `deploy/`. No generated Linux password is placed in the image artifact.
+GitHub Actions runs the corresponding validation checks. CI does not execute the installer on a Raspberry Pi and does not establish hardware compatibility.
 
-## First boot
+## Install on Raspberry Pi OS Lite
 
-1. Flash the image and connect a monitor and keyboard.
-2. Use Raspberry Pi Imager OS customisation to create a unique Linux maintenance user/password and preferably install an SSH public key. The interactive Trixie console-wizard behaviour remains unverified on this custom image.
-3. Connect Ethernet, or configure Wi-Fi after login.
-4. Wait for the database initialization and Texting service to start.
-5. Open `http://texting-os.local:8080` from a device on the same trusted LAN. Retrieve the one-time setup token from the local console or with `sudo cat /var/lib/texting/setup.token` over SSH, then create the separate dashboard administrator account.
+1. Flash the official Raspberry Pi OS Lite (64-bit) image with Raspberry Pi Imager.
+2. Use Imager customisation to create a unique Linux user, set hostname to `texting-os`, configure locale/timezone and preferably add an SSH public key.
+3. Boot the Pi and verify console/SSH access.
+4. Clone this repository and run `sudo bash install.sh`.
+5. Retrieve the dashboard setup token with `sudo cat /var/lib/texting/setup.token`.
+6. Open `http://texting-os.local:8080` from the same trusted LAN, or use the Pi's LAN IP.
+7. Create the separate dashboard administrator account.
 
-## Network setup
+The installer currently supports Raspberry Pi OS/Debian identity on ARM64 Raspberry Pi 4 only. It does not configure Wi-Fi, firewall, SSH or router settings. Do not expose the dashboard publicly.
 
-Use a local console to configure Wi-Fi:
+## Useful operations
 
 ```bash
-sudo nmtui
+sudo systemctl status texting
+sudo systemctl restart texting
+sudo journalctl -u texting -f
+curl --fail http://127.0.0.1:8080/api/v1/health
 ```
 
-Choose **Activate a connection**, select the Wi-Fi network and enter its password. Alternatively:
+## Hardware acceptance checklist
 
-```bash
-nmcli radio wifi on
-nmcli device wifi list
-sudo nmcli device wifi connect "YOUR_SSID" password "YOUR_WIFI_PASSWORD"
-nmcli connection show --active
-```
-
-Keep Wi-Fi passwords out of shell history and support logs. Test Ethernet and Wi-Fi independently, then verify routing when both are connected.
-
-## Test checklist\n\nThe setup token is generated once per device and re-displayed on the local console until consumed. The application requires this token for initial administrator creation. The dashboard currently uses HTTP and must remain on a trusted LAN. Login/setup throttling is process-local in this Alpha build.
-
-- Image writes successfully to a supported microSD card.
-- Pi 4 boots from the image with Ethernet connected.
-- Console first-boot wizard creates a unique Linux maintenance account; no shared default password exists.
-- `texting-os.local` resolves on the LAN (or use the device IP).
-- First-run dashboard setup creates the admin account once and cannot be repeated after setup.
-- Dashboard sign-in and metrics work.
-- PostgreSQL and Texting services start after reboot.
-- UFW permits access from a private LAN and blocks other inbound traffic.
-- Reboot during/after first boot does not rotate credentials or corrupt database initialization.
+- [ ] Fresh Raspberry Pi OS Lite installation completes.
+- [ ] Installer rejects unsupported OS/architecture/board before changing the machine.
+- [ ] First install creates the service account, database, secrets and service.
+- [ ] Re-running installer preserves database contents, dashboard admin and secrets.
+- [ ] PostgreSQL remains local and application runs as unprivileged `texting`.
+- [ ] Setup token is protected and single-use.
+- [ ] Ethernet and Wi-Fi operate and survive reboot (configured outside installer).
+- [ ] Dashboard and metrics work after reboot.
+- [ ] Service restarts after a crash.
+- [ ] Backup can be restored on a clean install.
+- [ ] A signed application update succeeds and a failed update rolls back.
+- [ ] AI Core cannot run arbitrary root commands.
 
 ## Release policy
 
-A successful image build is not proof of a working OS. Mark an image as hardware-verified only after the checklist is run on an actual Pi 4 and the tested commit, image checksum and test notes are recorded.
+A successful CI run is not proof of a working server. Mark a release hardware-verified only after the checklist is run on an actual Pi 4 and the tested commit, OS image version, test notes and recovery results are recorded.
