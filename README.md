@@ -41,20 +41,20 @@ cd texting-os
 sudo bash build.sh
 ```
 
-The script downloads the upstream pi-gen ARM64 branch, adds the Texting OS stage and writes the compressed image into `deploy/`. It also writes a SHA-256 checksum beside the image. It does not generate or publish a default Linux password.
+The script checks out the exact upstream pi-gen commit recorded in `pi-gen.lock`, adds the native-layout Texting OS stage and writes the compressed image into `deploy/`. It writes a SHA-256 checksum and build manifest beside each image. It does not generate or publish a default Linux password.
 
 ## First boot and administrator setup
 
 1. Flash the `.img.xz` image using Raspberry Pi Imager → **Choose OS → Use custom**.
 2. Insert the microSD card, connect a monitor and keyboard, connect Ethernet if available, and power on the Pi 4.
-3. Complete the Raspberry Pi OS Trixie first-boot console wizard. Create your own Linux maintenance username and strong password when prompted. This account is used for local console administration and SSH.
+3. Use Raspberry Pi Imager's OS customisation before writing the card to create a unique Linux username/password and, preferably, install your SSH public key. The Trixie first-boot account flow in this image has not yet been hardware-verified; do not assume an interactive wizard will appear.
 4. Wait for first-boot database initialization and the Texting services to finish starting.
 5. From a device on the same LAN, open `http://texting-os.local:8080`, or use `http://<raspberry-pi-lan-ip>:8080` if mDNS is unavailable.
-6. Create the separate Texting dashboard administrator account. Use a unique password of at least 14 characters.
+6. Read the one-time dashboard setup token from the local console, or use `sudo cat /var/lib/texting/setup.token` over SSH. Enter it at the setup page and create the separate Texting dashboard administrator account. Use a unique password of at least 14 characters. The token is consumed after successful setup.
 
 For Wi-Fi, use `sudo nmtui` from the local console, or see `docs/development.md` for `nmcli` commands. The v0.1 dashboard does not yet include Wi-Fi configuration controls.
 
-## GitHub Actions
+## First-run security\n\nDashboard first-run setup requires a one-time per-device token generated during first boot. The token is displayed on the local console and is readable by root over SSH. CSRF tokens are required on dashboard forms; login and setup attempts are throttled per source address in the running application process. These controls are an Alpha hardening step, not a substitute for HTTPS, persistent rate limiting or a full security review.\n\n## GitHub Actions
 
 - **Validate** runs shell syntax, Python compilation and repository layout checks on pushes and pull requests.
 - **Build image** is manually triggered and uploads the compressed image, optional bmap file and SHA-256 checksum as a workflow artifact.

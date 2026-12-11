@@ -17,7 +17,6 @@ chmod 0644 /etc/systemd/system/texting-db-init.service /etc/systemd/system/texti
 chmod 0755 /usr/local/lib/texting/texting-firstboot.sh
 chown -R texting:texting /var/lib/texting
 python3 -m venv /opt/texting/venv
-/opt/texting/venv/bin/pip install --no-cache-dir --upgrade pip
 /opt/texting/venv/bin/pip install --no-cache-dir -r /opt/texting/app/requirements.txt
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="Texting OS 0.1 (Raspberry Pi)"/' /etc/os-release
 printf 'Texting OS 0.1\n' > /etc/issue

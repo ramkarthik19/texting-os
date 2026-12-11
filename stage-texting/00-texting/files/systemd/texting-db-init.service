@@ -1,7 +1,6 @@
 [Unit]
 Description=Texting OS first-boot database and secret initialization
-After=postgresql.service network-online.target
-Wants=network-online.target
+After=postgresql.service
 Requires=postgresql.service
 Before=texting.service
 

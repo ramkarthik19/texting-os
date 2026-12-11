@@ -7,7 +7,7 @@ Texting OS is a headless ARM64 appliance image for Raspberry Pi 4. The image is 
 ## Boot sequence
 
 1. Linux boots and systemd brings up networking and PostgreSQL.
-2. On Trixie, cloud-init's first-boot console wizard asks the owner to create a unique Linux maintenance account because the image deliberately contains no preset Linux password.
+2. Linux maintenance-account provisioning is not yet hardware-verified for this custom image. The supported initial procedure is to use Raspberry Pi Imager OS customisation to create a unique Linux maintenance account and install an SSH public key; do not assume an interactive first-boot console wizard appears.
 3. `texting-db-init.service` runs the idempotent first-boot script.
 4. The script creates a dedicated PostgreSQL role/database and generates per-device secrets under `/etc/texting/texting.env`.
 5. `texting.service` starts the FastAPI administration foundation and restarts it after unexpected failures.

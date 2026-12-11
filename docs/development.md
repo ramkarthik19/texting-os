@@ -25,10 +25,10 @@ The build fetches upstream pi-gen. The output image, optional bmap file and SHA-
 ## First boot
 
 1. Flash the image and connect a monitor and keyboard.
-2. Complete the Raspberry Pi OS Trixie first-boot console wizard to create a unique Linux maintenance user and password.
+2. Use Raspberry Pi Imager OS customisation to create a unique Linux maintenance user/password and preferably install an SSH public key. The interactive Trixie console-wizard behaviour remains unverified on this custom image.
 3. Connect Ethernet, or configure Wi-Fi after login.
 4. Wait for the database initialization and Texting service to start.
-5. Open `http://texting-os.local:8080` from a device on the same trusted LAN and create the separate dashboard administrator account.
+5. Open `http://texting-os.local:8080` from a device on the same trusted LAN. Retrieve the one-time setup token from the local console or with `sudo cat /var/lib/texting/setup.token` over SSH, then create the separate dashboard administrator account.
 
 ## Network setup
 
@@ -49,7 +49,7 @@ nmcli connection show --active
 
 Keep Wi-Fi passwords out of shell history and support logs. Test Ethernet and Wi-Fi independently, then verify routing when both are connected.
 
-## Test checklist
+## Test checklist\n\nThe setup token is generated once per device and re-displayed on the local console until consumed. The application requires this token for initial administrator creation. The dashboard currently uses HTTP and must remain on a trusted LAN. Login/setup throttling is process-local in this Alpha build.
 
 - Image writes successfully to a supported microSD card.
 - Pi 4 boots from the image with Ethernet connected.
