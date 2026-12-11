@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: write
 jobs:
   build:
     runs-on: ubuntu-24.04-arm
@@ -25,6 +24,7 @@ jobs:
             deploy/*.img.xz
             deploy/*.bmap
             deploy/*.sha256
+            deploy/*.build-manifest.json
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
