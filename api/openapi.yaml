@@ -46,7 +46,14 @@ paths:
                   disk_used_gb: {type: number}
                   disk_total_gb: {type: number}
                   uptime_seconds: {type: integer}
-                  database: {type: string}
+                  database: {type: string, enum: [connected, unavailable]}
                   server_time: {type: string, format: date-time}
         '401':
           description: Administrator session required
+
+components:
+  securitySchemes:
+    dashboardSession:
+      type: apiKey
+      in: cookie
+      name: texting_admin
