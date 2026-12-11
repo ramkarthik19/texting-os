@@ -38,20 +38,10 @@ if [[ "$actual_pi_gen_sha" != "$PI_GEN_COMMIT" ]]; then
   exit 1
 fi
 
-# pi-gen stages contain numbered sub-stage directories, not scripts at stage root.
+# The repository stores the stage in pi-gen's native layout so CI and
+# local builds validate and execute the exact same files.
 rm -rf "$PI_GEN_DIR/stage-texting"
 cp -a "$SCRIPT_DIR/stage-texting" "$PI_GEN_DIR/stage-texting"
-mkdir -p "$PI_GEN_DIR/stage-texting/00-texting"
-mv "$PI_GEN_DIR/stage-texting/files" "$PI_GEN_DIR/stage-texting/00-texting/files"
-mv "$PI_GEN_DIR/stage-texting/01-run.sh" "$PI_GEN_DIR/stage-texting/00-texting/00-run.sh"
-mv "$PI_GEN_DIR/stage-texting/00-packages" "$PI_GEN_DIR/stage-texting/00-texting/00-packages"
-cat > "$PI_GEN_DIR/stage-texting/prerun.sh" <<'PRERUN'
-#!/usr/bin/env bash
-set -e
-if [[ ! -d "${ROOTFS_DIR}" ]]; then
-  copy_previous
-fi
-PRERUN
 chmod 0755 "$PI_GEN_DIR/stage-texting/prerun.sh" "$PI_GEN_DIR/stage-texting/00-texting/00-run.sh"
 
 # Trixie's cloud-init first-boot wizard creates the real maintenance user and
