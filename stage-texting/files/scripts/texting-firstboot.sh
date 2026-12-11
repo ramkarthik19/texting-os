@@ -3,7 +3,7 @@ set -Eeuo pipefail
 
 ENV_FILE=/etc/texting/texting.env
 ENV_TMP=/etc/texting/.texting.env.tmp
-SETUP_TOKEN_FILE=/etc/texting/setup.token
+SETUP_TOKEN_FILE=/var/lib/texting/setup.token
 DONE_FILE=/var/lib/texting/firstboot.done
 if [[ -f "$DONE_FILE" ]]; then exit 0; fi
 
@@ -47,7 +47,7 @@ TEXTING_DATABASE_URL=postgresql+psycopg://texting_app:${DB_PASSWORD}@127.0.0.1:5
 TEXTING_SECRET_KEY=${APP_SECRET}
 TEXTING_HOST=0.0.0.0
 TEXTING_PORT=8080
-TEXTING_SETUP_TOKEN_FILE=/etc/texting/setup.token
+TEXTING_SETUP_TOKEN_FILE=/var/lib/texting/setup.token
 ENV
   chown root:texting "$ENV_TMP"
   chmod 0640 "$ENV_TMP"
