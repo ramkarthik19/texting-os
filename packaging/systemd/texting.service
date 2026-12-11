@@ -1,0 +1,30 @@
+[Unit]
+Description=Texting OS administration server
+Wants=network-online.target
+After=network-online.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=texting
+Group=texting
+WorkingDirectory=/opt/texting/current/app
+EnvironmentFile=/etc/texting/texting.env
+ExecStart=/opt/texting/current/venv/bin/uvicorn --app-dir /opt/texting/current/app main:app --host=${TEXTING_HOST} --port=${TEXTING_PORT}
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=20
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/texting
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictSUIDSGID=true
+
+[Install]
+WantedBy=multi-user.target
