@@ -3,7 +3,6 @@ package com.texting.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,8 +31,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,13 +83,13 @@ private fun TextingApp() {
                     modifier = Modifier.fillMaxSize().padding(28.dp),
                     verticalArrangement = Arrangement.Center
                 ) {
-                    Text("Texting", fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif, color = ink)
+                    Text("Texting", fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif, color = ink)
                     Spacer(Modifier.height(8.dp))
-                    Text("Simple. Private. Just messages.", color = mutedInk, fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif)
+                    Text("Simple. Private. Just messages.", color = mutedInk, fontFamily = FontFamily.SansSerif)
                     Spacer(Modifier.height(36.dp))
-                    Text("Get started", style = MaterialTheme.typography.headlineSmall, color = ink, fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif)
+                    Text("Get started", style = MaterialTheme.typography.headlineSmall, color = ink, fontFamily = FontFamily.SansSerif)
                     Spacer(Modifier.height(8.dp))
-                    Text("Enter your phone number to begin.", color = ink, fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif)
+                    Text("Enter your phone number to begin.", color = ink, fontFamily = FontFamily.SansSerif)
                     Spacer(Modifier.height(20.dp))
                     OutlinedTextField(
                         value = phone,
@@ -110,7 +113,7 @@ private fun TextingApp() {
                 Column(Modifier.fillMaxSize().padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("Texting", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = ink, fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif)
+                            Text("Texting", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = ink, fontFamily = FontFamily.SansSerif)
                             Text("Your conversations", color = mutedInk)
                         }
                         TextButton(onClick = { signedIn = false }) { Text("Sign out") }
@@ -151,7 +154,7 @@ private fun IntroScreen(
     mutedInk: Color,
     onContinue: () -> Unit
 ) {
-    val principles = listOf("0 ads", "0 bloatware", "0 slop", "0 distraction")
+    val principles = listOf("ads", "bloatware", "slop", "distraction")
     var active by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -170,7 +173,7 @@ private fun IntroScreen(
             "Texting",
             fontSize = 54.sp,
             fontWeight = FontWeight.Bold,
-            fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif,
+            fontFamily = FontFamily.SansSerif,
             color = ink
         )
         Spacer(Modifier.height(14.dp))
@@ -178,26 +181,45 @@ private fun IntroScreen(
             "A little less noise. A little more human.",
             color = mutedInk,
             fontSize = 16.sp,
-            fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif,
+            fontFamily = FontFamily.SansSerif,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(58.dp))
-        key(active) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
             Text(
-                principles[active],
+                "0",
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif,
-                color = ink,
-                textAlign = TextAlign.Center
+                fontFamily = FontFamily.SansSerif,
+                color = ink
             )
+            Spacer(Modifier.padding(horizontal = 5.dp))
+            AnimatedContent(
+                targetState = principles[active],
+                transitionSpec = {
+                    (slideInVertically { it } + fadeIn()) togetherWith
+                        (slideOutVertically { -it } + fadeOut())
+                },
+                label = "principle-word"
+            ) { word ->
+                Text(
+                    word,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.SansSerif,
+                    color = ink
+                )
+            }
         }
         Spacer(Modifier.height(28.dp))
         Text(
             "💯 Emotion",
             fontSize = 25.sp,
             fontWeight = FontWeight.SemiBold,
-            fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif,
+            fontFamily = FontFamily.SansSerif,
             color = ink
         )
         Spacer(Modifier.height(58.dp))
