@@ -3,6 +3,8 @@ package com.texting.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -169,6 +171,12 @@ private fun IntroScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        Image(
+            painter = painterResource(id = R.drawable.texting_mark),
+            contentDescription = "Texting logo",
+            modifier = Modifier.height(76.dp)
+        )
+        Spacer(Modifier.height(18.dp))
         Text(
             "Texting",
             fontSize = 54.sp,
