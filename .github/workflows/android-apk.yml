@@ -2,6 +2,13 @@ name: Android APK and OTA Release
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/android-apk.yml"
   push:
     branches: [main]
     paths:
@@ -31,7 +38,12 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Validate pull request build
+        if: github.event_name == 'pull_request'
+        run: gradle --no-daemon assembleDebug
+
       - name: Prepare release signing key
+        if: github.event_name != 'pull_request'
         env:
           KEYSTORE_BASE64: ${{ secrets.TEXTING_ANDROID_KEYSTORE_BASE64 }}
         run: |
@@ -41,6 +53,7 @@ jobs:
           test -s "$RUNNER_TEMP/signing/texting-release.jks"
 
       - name: Build signed release APK
+        if: github.event_name != 'pull_request'
         env:
           TEXTING_ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/signing/texting-release.jks
           TEXTING_ANDROID_STORE_PASSWORD: ${{ secrets.TEXTING_ANDROID_STORE_PASSWORD }}
@@ -50,19 +63,25 @@ jobs:
           test -n "$TEXTING_ANDROID_STORE_PASSWORD" || { echo "::error::Missing TEXTING_ANDROID_STORE_PASSWORD"; exit 1; }
           test -n "$TEXTING_ANDROID_KEY_ALIAS" || { echo "::error::Missing TEXTING_ANDROID_KEY_ALIAS"; exit 1; }
           test -n "$TEXTING_ANDROID_KEY_PASSWORD" || { echo "::error::Missing TEXTING_ANDROID_KEY_PASSWORD"; exit 1; }
-          gradle --no-daemon assembleRelease -PappVersionCode=${{ github.run_number + 1 }} -PappVersionName=0.2.${{ github.run_number }}
+          VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
+          VERSION_NAME="0.2.${GITHUB_RUN_NUMBER}"
+          echo "VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          gradle --no-daemon assembleRelease -PappVersionCode="$VERSION_CODE" -PappVersionName="$VERSION_NAME"
 
       - name: Prepare OTA manifest
+        if: github.event_name != 'pull_request'
         id: release
         run: |
-          TAG="texting-v0.2.${{ github.run_number }}"
+          TAG="texting-v0.2.${GITHUB_RUN_NUMBER}"
           APK="app/build/outputs/apk/release/app-release.apk"
           SHA256="$(sha256sum "$APK" | cut -d ' ' -f 1)"
           APK_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/app-release.apk"
-          printf '{"versionCode":%s,"versionName":"0.2.%s","apkUrl":"%s","sha256":"%s"}\n' "$((${{ github.run_number }} + 1))" "${{ github.run_number }}" "$APK_URL" "$SHA256" > update.json
+          printf '{"versionCode":%s,"versionName":"%s","apkUrl":"%s","sha256":"%s"}\n' "$VERSION_CODE" "$VERSION_NAME" "$APK_URL" "$SHA256" > update.json
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Upload APK build artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: texting-release-apk
@@ -70,7 +89,7 @@ jobs:
           retention-days: 30
 
       - name: Publish GitHub Release for OTA
-        if: github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release.outputs.tag }}
