@@ -1,8 +1,10 @@
 package com.texting.app
 
 import android.os.Bundle
+import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.Image
 import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
@@ -47,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.isSystemInDarkTheme
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -59,6 +62,9 @@ private data class ConversationPreview(val name: String, val message: String, va
 
 @Composable
 private fun TextingApp() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var updateStatus by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var signedIn by remember { mutableStateOf(false) }
     var showIntro by remember { mutableStateOf(true) }
@@ -143,6 +149,16 @@ private fun TextingApp() {
                     }
                     Spacer(Modifier.height(12.dp))
                     Text("Offline UI prototype. Real messaging is not connected yet.", color = mutedInk, style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(8.dp))
+                    TextButton(onClick = {
+                        scope.launch {
+                            updateStatus = "Checking for updates..."
+                            updateStatus = UpdateManager.checkAndInstall(context as Activity)
+                        }
+                    }) { Text("Check for updates") }
+                    if (updateStatus.isNotBlank()) {
+                        Text(updateStatus, color = mutedInk, style = MaterialTheme.typography.bodySmall)
+                    }
                 }
             }
         }
