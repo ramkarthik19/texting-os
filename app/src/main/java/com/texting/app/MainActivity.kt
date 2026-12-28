@@ -77,6 +77,12 @@ private fun TextingApp() {
         ConversationPreview("Messages stay simple", "No stories. No ads. Just messages.", "")
     )
 
+    // Check for an update once whenever the app is opened.
+    LaunchedEffect(Unit) {
+        updateStatus = "Checking for updates..."
+        updateStatus = UpdateManager.checkAndInstall(context as Activity)
+    }
+
     MaterialTheme {
         Box(modifier = Modifier.fillMaxSize()) {
             AnalogBackground(dark = dark)
