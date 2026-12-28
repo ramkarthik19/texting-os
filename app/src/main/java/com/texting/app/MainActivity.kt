@@ -81,6 +81,10 @@ private fun TextingApp() {
     LaunchedEffect(Unit) {
         updateStatus = "Checking for updates..."
         updateStatus = UpdateManager.checkAndInstall(context as Activity)
+        while (updateStatus == "Update downloading...") {
+            delay(1000)
+            updateStatus = UpdateManager.getDownloadStatus(context) ?: break
+        }
     }
 
     MaterialTheme {
@@ -161,11 +165,29 @@ private fun TextingApp() {
                         scope.launch {
                             updateStatus = "Checking for updates..."
                             updateStatus = UpdateManager.checkAndInstall(context as Activity)
+                            while (updateStatus == "Update downloading...") {
+                                delay(1000)
+                                updateStatus = UpdateManager.getDownloadStatus(context) ?: break
+                            }
                         }
                     }) { Text("Check for updates") }
                     if (updateStatus.isNotBlank()) {
                         Text(updateStatus, color = mutedInk, style = MaterialTheme.typography.bodySmall)
                     }
+                }
+            }
+            if (updateStatus == "Update downloaded. Tap Install update.") {
+                Button(
+                    onClick = {
+                        try {
+                            UpdateManager.installDownloadedUpdate(context)
+                        } catch (e: Exception) {
+                            updateStatus = "Couldn't open installer: ${e.localizedMessage ?: "try again"}"
+                        }
+                    },
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp)
+                ) {
+                    Text("Install update")
                 }
             }
         }
