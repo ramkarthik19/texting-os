@@ -75,8 +75,10 @@ jobs:
         run: |
           TAG="texting-v0.2.${GITHUB_RUN_NUMBER}"
           APK="app/build/outputs/apk/release/app-release.apk"
-          SHA256="$(sha256sum "$APK" | cut -d ' ' -f 1)"
-          APK_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/app-release.apk"
+          RELEASE_APK="Texting-${VERSION_NAME}.apk"
+          cp "$APK" "$RELEASE_APK"
+          SHA256="$(sha256sum "$RELEASE_APK" | cut -d ' ' -f 1)"
+          APK_URL="https://github.com/${{ github.repository }}/releases/download/$TAG/$RELEASE_APK"
           printf '{"versionCode":%s,"versionName":"%s","apkUrl":"%s","sha256":"%s"}\n' "$VERSION_CODE" "$VERSION_NAME" "$APK_URL" "$SHA256" > update.json
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
@@ -85,7 +87,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: texting-release-apk
-          path: app/build/outputs/apk/release/app-release.apk
+          path: Texting-*.apk
           retention-days: 30
 
       - name: Publish GitHub Release for OTA
@@ -97,5 +99,5 @@ jobs:
           generate_release_notes: true
           make_latest: true
           files: |
-            app/build/outputs/apk/release/app-release.apk
+            Texting-*.apk
             update.json
