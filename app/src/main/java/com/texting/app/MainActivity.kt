@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -172,7 +173,7 @@ private fun IntroScreen(
     mutedInk: Color,
     onContinue: () -> Unit
 ) {
-    val principles = listOf("ads", "bloatware", "slop", "distraction")
+    val principles = listOf("ads", "bloatware", "distraction")
     var active by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -203,20 +204,21 @@ private fun IntroScreen(
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(58.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+        Box(
+            modifier = Modifier.fillMaxWidth().height(48.dp)
         ) {
             Text(
                 "0",
+                modifier = Modifier.align(Alignment.Center),
                 fontSize = 34.sp,
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.SansSerif,
                 color = ink
             )
-            Spacer(Modifier.padding(horizontal = 5.dp))
             AnimatedContent(
+                modifier = Modifier.align(Alignment.Center).offset(x = 30.dp),
                 targetState = principles[active],
+                contentAlignment = Alignment.CenterStart,
                 transitionSpec = {
                     (slideInVertically { it } + fadeIn()) togetherWith
                         (slideOutVertically { -it } + fadeOut())
