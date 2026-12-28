@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -172,7 +173,7 @@ private fun IntroScreen(
     mutedInk: Color,
     onContinue: () -> Unit
 ) {
-    val principles = listOf("ads", "bloatware", "slop", "distraction")
+    val principles = listOf("ads", "bloatware", "distraction")
     var active by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
@@ -204,32 +205,44 @@ private fun IntroScreen(
         )
         Spacer(Modifier.height(58.dp))
         Row(
+            modifier = Modifier.width(300.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center
         ) {
-            Text(
-                "0",
-                fontSize = 34.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.SansSerif,
-                color = ink
-            )
-            Spacer(Modifier.padding(horizontal = 5.dp))
-            AnimatedContent(
-                targetState = principles[active],
-                transitionSpec = {
-                    (slideInVertically { it } + fadeIn()) togetherWith
-                        (slideOutVertically { -it } + fadeOut())
-                },
-                label = "principle-word"
-            ) { word ->
+            // Reserve a fixed slot for the zero so changing word widths never move it.
+            Box(
+                modifier = Modifier.width(48.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    word,
+                    "0",
                     fontSize = 34.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.SansSerif,
                     color = ink
                 )
+            }
+            Spacer(Modifier.width(8.dp))
+            Box(
+                modifier = Modifier.width(220.dp),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                AnimatedContent(
+                    targetState = principles[active],
+                    transitionSpec = {
+                        (slideInVertically { it } + fadeIn()) togetherWith
+                            (slideOutVertically { -it } + fadeOut())
+                    },
+                    label = "principle-word"
+                ) { word ->
+                    Text(
+                        word,
+                        fontSize = 34.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.SansSerif,
+                        color = ink
+                    )
+                }
             }
         }
         Spacer(Modifier.height(28.dp))
