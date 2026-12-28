@@ -12,8 +12,24 @@ android {
         applicationId = "com.texting.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = providers.gradleProperty("appVersionCode").orElse("2").get().toInt()
+        versionName = providers.gradleProperty("appVersionName").orElse("0.2.0").get()
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file(System.getenv("TEXTING_ANDROID_KEYSTORE_FILE") ?: "release.keystore")
+            storePassword = System.getenv("TEXTING_ANDROID_STORE_PASSWORD")
+            keyAlias = System.getenv("TEXTING_ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("TEXTING_ANDROID_KEY_PASSWORD")
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
 
     buildFeatures { compose = true }
@@ -33,5 +49,6 @@ dependencies {
     implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    implementation("androidx.core:core-ktx:1.15.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
