@@ -182,15 +182,16 @@ private fun IntroScreen(
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(58.dp))
-        Text(
-            principles[active],
-            key = active,
-            fontSize = 34.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif,
-            color = ink,
-            textAlign = TextAlign.Center
-        )
+        key(active) {
+            Text(
+                principles[active],
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = if (dark) FontFamily.Cursive else FontFamily.Serif,
+                color = ink,
+                textAlign = TextAlign.Center
+            )
+        }
         Spacer(Modifier.height(28.dp))
         Text(
             "💯 Emotion",
