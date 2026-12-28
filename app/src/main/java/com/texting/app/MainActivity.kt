@@ -172,17 +172,11 @@ private fun IntroScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Image(
-            painter = painterResource(id = R.drawable.texting_mark),
+            painter = painterResource(id = R.drawable.logo),
             contentDescription = "Texting logo",
-            modifier = Modifier.height(76.dp)
-        )
-        Spacer(Modifier.height(18.dp))
-        Text(
-            "Texting",
-            fontSize = 54.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.SansSerif,
-            color = ink
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(250.dp)
         )
         Spacer(Modifier.height(14.dp))
         Text(
