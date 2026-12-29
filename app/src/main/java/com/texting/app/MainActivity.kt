@@ -346,22 +346,18 @@ private fun AnalogBackground(dark: Boolean) {
                         )
                     }
                 } else {
-                    // Faint ruled-paper lines and a soft pencil margin.
-                    for (i in 1..32) {
-                        val y = height * i / 33f
-                        drawLine(
-                            color = Color(0xFF718E9B).copy(alpha = 0.17f),
-                            start = Offset(0f, y),
-                            end = Offset(width, y),
-                            strokeWidth = 1f
-                        )
+                    // Very subtle, unruled paper grain; no lines or margin.
+                    for (row in 0..46) {
+                        for (column in 0..23) {
+                            val x = width * (column + if (row % 2 == 0) 0.28f else 0.72f) / 24f
+                            val y = height * (row + 0.35f) / 47f
+                            drawCircle(
+                                color = Color(0xFF786D5B).copy(alpha = 0.035f),
+                                radius = 0.65f,
+                                center = Offset(x, y)
+                            )
+                        }
                     }
-                    drawLine(
-                        color = Color(0xFFB66F68).copy(alpha = 0.28f),
-                        start = Offset(width * 0.105f, 0f),
-                        end = Offset(width * 0.105f, height),
-                        strokeWidth = 1.5f
-                    )
                 }
             }
     )
