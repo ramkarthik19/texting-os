@@ -100,6 +100,8 @@ object UpdateManager {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(installIntent)
+        // Release the running app task so Android can replace the package cleanly.
+        (context as? Activity)?.finishAffinity()
     }
 
     const val ACTION_INSTALL_STATUS = "com.texting.app.UPDATE_INSTALL_STATUS"
