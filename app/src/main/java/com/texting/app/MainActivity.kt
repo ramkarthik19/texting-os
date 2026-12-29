@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -99,7 +101,7 @@ private fun TextingApp() {
                 )
             } else if (!signedIn) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(28.dp),
+                    modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text("Texting", fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif, color = ink)
@@ -129,7 +131,7 @@ private fun TextingApp() {
                     Text("Prototype only — account verification is not connected yet.", color = mutedInk, style = MaterialTheme.typography.bodySmall)
                 }
             } else {
-                Column(Modifier.fillMaxSize().padding(20.dp)) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Texting", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = ink, fontFamily = FontFamily.SansSerif)
@@ -178,6 +180,7 @@ private fun TextingApp() {
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
+                        .navigationBarsPadding()
                         .background(if (dark) Color(0xFF263B31).copy(alpha = 0.96f) else Color(0xFFF2EBD8).copy(alpha = 0.96f))
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -226,7 +229,7 @@ private fun IntroScreen(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 30.dp, vertical = 44.dp),
+        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 30.dp, vertical = 44.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
