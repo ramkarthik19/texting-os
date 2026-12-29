@@ -171,23 +171,37 @@ private fun TextingApp() {
                             }
                         }
                     }) { Text("Check for updates") }
-                    if (updateStatus.isNotBlank()) {
-                        Text(updateStatus, color = mutedInk, style = MaterialTheme.typography.bodySmall)
-                    }
                 }
             }
-            if (updateStatus == "Update downloaded. Tap Install update.") {
-                Button(
-                    onClick = {
-                        try {
-                            UpdateManager.installDownloadedUpdate(context)
-                        } catch (e: Exception) {
-                            updateStatus = "Couldn't open installer: ${e.localizedMessage ?: "try again"}"
-                        }
-                    },
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(20.dp)
+            if (updateStatus.isNotBlank()) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .background(if (dark) Color(0xFF263B31).copy(alpha = 0.96f) else Color(0xFFF2EBD8).copy(alpha = 0.96f))
+                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text("Install update")
+                    Text(
+                        updateStatus,
+                        color = ink,
+                        style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center
+                    )
+                    if (updateStatus == "Update downloaded. Tap Install update.") {
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = {
+                                try {
+                                    UpdateManager.installDownloadedUpdate(context)
+                                } catch (e: Exception) {
+                                    updateStatus = "Couldn't open installer: ${e.localizedMessage ?: "try again"}"
+                                }
+                            }
+                        ) {
+                            Text("Install update")
+                        }
+                    }
                 }
             }
         }
