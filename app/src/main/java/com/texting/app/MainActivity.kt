@@ -36,6 +36,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.AnimatedContent
@@ -239,6 +240,7 @@ private fun IntroScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(250.dp)
+                .clip(RoundedCornerShape(38.dp))
         )
         Spacer(Modifier.height(14.dp))
         Text(
