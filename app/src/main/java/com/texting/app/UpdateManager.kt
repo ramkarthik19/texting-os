@@ -1,6 +1,8 @@
 package com.texting.app
 
 import android.app.Activity
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
@@ -93,40 +95,53 @@ object UpdateManager {
         val id = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getLong(DOWNLOAD_ID, -1L)
         require(id != -1L) { "No downloaded update is available." }
-        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !context.packageManager.canRequestPackageInstalls()
         ) {
-            val settingsIntent = Intent(
-                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                Uri.parse("package:${context.packageName}")
-            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(settingsIntent)
+            context.startActivity(
+                Intent(
+                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                    Uri.parse("package:${context.packageName}")
+                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
             return
         }
 
+        val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         val downloadedUri = requireNotNull(manager.getUriForDownloadedFile(id)) {
             "The update APK is not ready yet."
         }
-        val updateDirectory = File(context.cacheDir, "updates").apply { mkdirs() }
-        val apkFile = File(updateDirectory, "Texting-update.apk")
-        context.contentResolver.openInputStream(downloadedUri).use { input ->
-            requireNotNull(input) { "Unable to read the downloaded update." }
-            apkFile.outputStream().use { output -> input.copyTo(output) }
+        val installer = context.packageManager.packageInstaller
+        val params = android.content.pm.PackageInstaller.SessionParams(
+            android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL
+        ).apply { setAppPackageName(context.packageName) }
+        val sessionId = installer.createSession(params)
+        try {
+            installer.openSession(sessionId).use { session ->
+                context.contentResolver.openInputStream(downloadedUri).use { input ->
+                    requireNotNull(input) { "Unable to read the downloaded APK." }
+                    session.openWrite("base.apk", 0, -1).use { output ->
+                        input.copyTo(output)
+                        session.fsync(output)
+                    }
+                }
+                val callback = Intent(context, UpdateInstallReceiver::class.java)
+                    .setAction(ACTION_INSTALL_STATUS)
+                val pending = PendingIntent.getBroadcast(
+                    context,
+                    sessionId,
+                    callback,
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
+                )
+                session.commit(pending.intentSender)
+            }
+        } catch (e: Exception) {
+            installer.abandonSession(sessionId)
+            throw e
         }
-
-        val apkUri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.fileprovider",
-            apkFile
-        )
-        val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
-            setDataAndType(apkUri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-        context.startActivity(installIntent)
     }
+
+    const val ACTION_INSTALL_STATUS = "com.texting.app.UPDATE_INSTALL_STATUS"
 
     private fun readUrl(url: String): String {
         val connection = URL(url).openConnection() as HttpURLConnection
@@ -140,6 +155,34 @@ object UpdateManager {
             connection.inputStream.bufferedReader().use { it.readText() }
         } finally {
             connection.disconnect()
+        }
+    }
+}
+
+class UpdateInstallReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != UpdateManager.ACTION_INSTALL_STATUS) return
+        val status = intent.getIntExtra(
+            android.content.pm.PackageInstaller.EXTRA_STATUS,
+            android.content.pm.PackageInstaller.STATUS_FAILURE
+        )
+        val message = intent.getStringExtra(
+            android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE
+        )
+        val result = when (status) {
+            android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION ->
+                "Android is waiting for installation approval."
+            android.content.pm.PackageInstaller.STATUS_SUCCESS ->
+                "Update installed successfully."
+            else -> "Installation failed: ${message ?: "Android installer error"}"
+        }
+        context.getSharedPreferences("texting_updates", Context.MODE_PRIVATE)
+            .edit().putString("install_status", result).apply()
+        if (status == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+            @Suppress("DEPRECATION")
+            val confirmation = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
+            confirmation?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (confirmation != null) context.startActivity(confirmation)
         }
     }
 }
