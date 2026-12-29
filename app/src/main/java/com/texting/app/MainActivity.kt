@@ -75,10 +75,7 @@ private fun TextingApp() {
     val dark = isSystemInDarkTheme()
     val ink = if (dark) Color(0xFFF1F0DF) else Color(0xFF29251F)
     val mutedInk = if (dark) Color(0xFFCAC8B8) else Color(0xFF686057)
-    val previews = listOf(
-        ConversationPreview("Welcome to Texting", "Your private messaging space starts here.", "Now"),
-        ConversationPreview("Messages stay simple", "No stories. No ads. Just messages.", "")
-    )
+
 
     // Check for an update once whenever the app is opened.
     LaunchedEffect(Unit) {
@@ -140,29 +137,38 @@ private fun TextingApp() {
                         }
                         TextButton(onClick = { signedIn = false }) { Text("Sign out") }
                     }
-                    Spacer(Modifier.height(24.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(previews) { item ->
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = CardDefaults.cardColors(containerColor = if (dark) Color(0xFF303D34).copy(alpha = 0.88f) else Color(0xFFF9F5E9).copy(alpha = 0.92f))
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(18.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(Modifier.weight(1f)) {
-                                        Text(item.name, fontWeight = FontWeight.SemiBold, color = ink)
-                                        Text(item.message, color = mutedInk)
-                                    }
-                                    Text(item.time, color = mutedInk, style = MaterialTheme.typography.labelSmall)
-                                }
-                            }
+                    Spacer(Modifier.height(28.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.TopStart
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(
+                                "No conversations yet",
+                                color = ink,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                "Your messages will appear here.",
+                                color = mutedInk,
+                                textAlign = TextAlign.Center
+                            )
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
-                    Text("Offline UI prototype. Real messaging is not connected yet.", color = mutedInk, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "Messaging is not connected yet.",
+                        color = mutedInk,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                     Spacer(Modifier.height(8.dp))
                     TextButton(onClick = {
                         scope.launch {
