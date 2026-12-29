@@ -4,6 +4,10 @@ import android.app.Activity
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.provider.Settings
+import android.os.Build
+import androidx.core.content.FileProvider
+import java.io.File
 import android.net.Uri
 import android.os.Environment
 import kotlinx.coroutines.Dispatchers
@@ -90,10 +94,33 @@ object UpdateManager {
             .getLong(DOWNLOAD_ID, -1L)
         require(id != -1L) { "No downloaded update is available." }
         val manager = context.getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
-        val apkUri = requireNotNull(manager.getUriForDownloadedFile(id)) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+            !context.packageManager.canRequestPackageInstalls()
+        ) {
+            val settingsIntent = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}")
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(settingsIntent)
+            return
+        }
+
+        val downloadedUri = requireNotNull(manager.getUriForDownloadedFile(id)) {
             "The update APK is not ready yet."
         }
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+        val updateDirectory = File(context.cacheDir, "updates").apply { mkdirs() }
+        val apkFile = File(updateDirectory, "Texting-update.apk")
+        context.contentResolver.openInputStream(downloadedUri).use { input ->
+            requireNotNull(input) { "Unable to read the downloaded update." }
+            apkFile.outputStream().use { output -> input.copyTo(output) }
+        }
+
+        val apkUri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            apkFile
+        )
+        val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE).apply {
             setDataAndType(apkUri, "application/vnd.android.package-archive")
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
