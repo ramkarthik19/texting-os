@@ -64,6 +64,9 @@ def build_auth_router(engine):
     @router.post("/otp/request", status_code=202)
     def request_otp(payload: OTPRequest, request: FastAPIRequest):
         phone = payload.phone_number.strip()
+        # Development mode is opt-in and must never be enabled on a public server.
+        # It returns the generated code in the API response and skips SMS delivery.
+        dev_mode = os.getenv("TEXTING_OTP_MODE", "sms").strip().lower() == "development"
         if not PHONE_RE.fullmatch(phone):
             raise HTTPException(status_code=422, detail="Use an international number, for example +919876543210")
         secret = _config("TEXTING_OTP_HMAC_SECRET")
@@ -82,6 +85,10 @@ def build_auth_router(engine):
                   code_digest=EXCLUDED.code_digest, expires_at=EXCLUDED.expires_at,
                   attempts=0, sent_at=EXCLUDED.sent_at
             """), {"p": phone, "d": digest, "e": now + OTP_TTL_SECONDS, "s": now})
+        if dev_mode:
+            # Explicitly unsafe for production: expose the code for local API testing.
+            return {"status": "development_code_generated", "expires_in_seconds": OTP_TTL_SECONDS, "development_code": code}
+
         _send_sms(phone, f"Your Texting OS verification code is {code}. It expires in 5 minutes. Do not share it.")
         # Notify the owner that a login was requested, without disclosing the OTP.
         if admin_phone:
