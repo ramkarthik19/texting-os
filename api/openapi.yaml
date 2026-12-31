@@ -50,3 +50,60 @@ paths:
                   server_time: {type: string, format: date-time}
         '401':
           description: Administrator session required
+
+  /api/v1/auth/otp/request:
+    post:
+      operationId: requestPhoneOtp
+      summary: Send a phone verification code
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_number]
+              properties:
+                phone_number:
+                  type: string
+                  description: International E.164 phone number.
+                  example: "+919876543210"
+      responses:
+        '202':
+          description: Verification SMS accepted for delivery.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, const: code_sent}
+                  expires_in_seconds: {type: integer, const: 300}
+        '429': {description: Resend cooldown active}
+        '502': {description: SMS provider delivery failure}
+        '503': {description: Phone authentication is not configured}
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: verifyPhoneOtp
+      summary: Verify a phone number using its one-time code
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_number, code]
+              properties:
+                phone_number: {type: string, example: "+919876543210"}
+                code: {type: string, pattern: "^\\d{6}$"}
+      responses:
+        '200':
+          description: Phone number verified. This does not yet issue a login session.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: {type: string, const: phone_verified}
+                  phone_number: {type: string}
+        '400': {description: Invalid, expired or exhausted verification code}
