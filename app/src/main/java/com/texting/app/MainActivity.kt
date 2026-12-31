@@ -5,23 +5,17 @@ import android.app.Activity
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -29,7 +23,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
@@ -39,12 +32,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,7 +67,6 @@ private fun TextingApp() {
         ConversationPreview("Messages stay simple", "No stories. No ads. Just messages.", "")
     )
 
-    // Check for an update once whenever the app is opened.
     LaunchedEffect(Unit) {
         updateStatus = "Checking for updates..."
         updateStatus = UpdateManager.checkAndInstall(context as Activity)
@@ -94,12 +80,7 @@ private fun TextingApp() {
         Box(modifier = Modifier.fillMaxSize()) {
             AnalogBackground(dark = dark)
             if (showIntro) {
-                IntroScreen(
-                    dark = dark,
-                    ink = ink,
-                    mutedInk = mutedInk,
-                    onContinue = { showIntro = false }
-                )
+                IntroScreen(onContinue = { showIntro = false })
             } else if (!signedIn) {
                 Column(
                     modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp),
@@ -133,7 +114,7 @@ private fun TextingApp() {
                 }
             } else {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text("Texting", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = ink, fontFamily = FontFamily.SansSerif)
                             Text("Your conversations", color = mutedInk)
@@ -141,14 +122,14 @@ private fun TextingApp() {
                         TextButton(onClick = { signedIn = false }) { Text("Sign out") }
                     }
                     Spacer(Modifier.height(24.dp))
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(previews) { item ->
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(8.dp),
                                 colors = CardDefaults.cardColors(containerColor = if (dark) Color(0xFF303D34).copy(alpha = 0.88f) else Color(0xFFF9F5E9).copy(alpha = 0.92f))
                             ) {
-                                Row(
+                                androidx.compose.foundation.layout.Row(
                                     modifier = Modifier.fillMaxWidth().padding(18.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -186,25 +167,16 @@ private fun TextingApp() {
                         .padding(horizontal = 20.dp, vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        updateStatus,
-                        color = ink,
-                        style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center
-                    )
+                    Text(updateStatus, color = ink, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
                     if (updateStatus == "Update downloaded. Tap Install update.") {
                         Spacer(Modifier.height(8.dp))
-                        Button(
-                            onClick = {
-                                try {
-                                    UpdateManager.installDownloadedUpdate(context)
-                                } catch (e: Exception) {
-                                    updateStatus = "Couldn't open installer: ${e.localizedMessage ?: "try again"}"
-                                }
+                        Button(onClick = {
+                            try {
+                                UpdateManager.installDownloadedUpdate(context)
+                            } catch (e: Exception) {
+                                updateStatus = "Couldn't open installer: ${e.localizedMessage ?: "try again"}"
                             }
-                        ) {
-                            Text("Install update")
-                        }
+                        }) { Text("Install update") }
                     }
                 }
             }
@@ -213,104 +185,24 @@ private fun TextingApp() {
 }
 
 @Composable
-private fun IntroScreen(
-    dark: Boolean,
-    ink: Color,
-    mutedInk: Color,
-    onContinue: () -> Unit
-) {
-    val principles = listOf("ads", "bloatware", "distraction")
-    var active by remember { mutableIntStateOf(0) }
-
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(2200)
-            active = (active + 1) % principles.size
-        }
-    }
-
-    Column(
-        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 30.dp, vertical = 44.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
+private fun IntroScreen(onContinue: () -> Unit) {
+    Box(
+        modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding(),
+        contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.logo),
-            contentDescription = "Texting logo",
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(250.dp)
-                .clip(RoundedCornerShape(38.dp))
-        )
-        Spacer(Modifier.height(14.dp))
-        Text(
-            "A little less noise. A little more human.",
-            color = mutedInk,
-            fontSize = 16.sp,
-            fontFamily = FontFamily.SansSerif,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(58.dp))
-        Row(
-            modifier = Modifier.width(300.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center
+        TextButton(
+            onClick = onContinue,
+            modifier = Modifier.padding(24.dp)
         ) {
-            // Reserve a fixed slot for the zero so changing word widths never move it.
-            Box(
-                modifier = Modifier.width(48.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    "0",
-                    fontSize = 34.sp,
-                    fontWeight = FontWeight.Bold,
-                    fontFamily = FontFamily.SansSerif,
-                    color = ink
-                )
-            }
-            Spacer(Modifier.width(8.dp))
-            Box(
-                modifier = Modifier.width(220.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
-                AnimatedContent(
-                    targetState = principles[active],
-                    transitionSpec = {
-                        (slideInVertically { it } + fadeIn()) togetherWith
-                            (slideOutVertically { -it } + fadeOut())
-                    },
-                    label = "principle-word"
-                ) { word ->
-                    Text(
-                        word,
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.SansSerif,
-                        color = ink
-                    )
-                }
-            }
+            Text(
+                text = "Let's begin",
+                color = Color(0xFFF1F0DF),
+                fontSize = 34.sp,
+                fontWeight = FontWeight.Medium,
+                fontFamily = FontFamily.Cursive,
+                letterSpacing = 0.4.sp
+            )
         }
-        Spacer(Modifier.height(28.dp))
-        Text(
-            "💯 Emotion",
-            fontSize = 25.sp,
-            fontWeight = FontWeight.SemiBold,
-            fontFamily = FontFamily.SansSerif,
-            color = ink
-        )
-        Spacer(Modifier.height(58.dp))
-        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
-            Text("Let's begin")
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            "Made for conversations, not attention.",
-            color = mutedInk,
-            fontSize = 13.sp,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
@@ -326,7 +218,6 @@ private fun AnalogBackground(dark: Boolean) {
                 val width = size.width
                 val height = size.height
                 if (dark) {
-                    // Subtle chalk dust and imperfect board marks.
                     for (i in 0..22) {
                         val y = height * i / 22f
                         drawLine(
@@ -346,7 +237,6 @@ private fun AnalogBackground(dark: Boolean) {
                         )
                     }
                 } else {
-                    // Very subtle, unruled paper grain; no lines or margin.
                     for (row in 0..46) {
                         for (column in 0..23) {
                             val x = width * (column + if (row % 2 == 0) 0.28f else 0.72f) / 24f
