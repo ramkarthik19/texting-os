@@ -67,7 +67,7 @@ def build_auth_router(engine):
         if not PHONE_RE.fullmatch(phone):
             raise HTTPException(status_code=422, detail="Use an international number, for example +919876543210")
         secret = _config("TEXTING_OTP_HMAC_SECRET")
-        admin_phone = _config("TEXTING_ADMIN_ALERT_PHONE")
+        admin_phone = os.getenv("TEXTING_ADMIN_ALERT_PHONE", "").strip()
         now = int(time.time())
         with engine.begin() as conn:
             conn.execute(text("""
@@ -93,11 +93,12 @@ def build_auth_router(engine):
             """), {"p": phone, "d": digest, "e": now + OTP_TTL_SECONDS, "s": now})
         _send_sms(phone, f"Your Texting OS verification code is {code}. It expires in 5 minutes. Do not share it.")
         # Notify the owner that a login was requested, without disclosing the OTP.
-        try:
-            _send_sms(admin_phone, f"Texting OS: a sign-in verification code was requested for {phone}.")
-        except HTTPException:
-            # Admin alert failure must not invalidate delivery to the person signing in.
-            pass
+        if admin_phone:
+            try:
+                _send_sms(admin_phone, f"Texting OS: a sign-in verification code was requested for {phone}.")
+            except HTTPException:
+                # Admin alert failure must not invalidate delivery to the person signing in.
+                pass
         return {"status": "code_sent", "expires_in_seconds": OTP_TTL_SECONDS}
 
     @router.post("/otp/verify")
