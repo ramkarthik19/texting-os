@@ -11,12 +11,14 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy import create_engine, text
+from phone_auth import build_auth_router
 
 APP_DIR = Path(__file__).resolve().parent
 DATABASE_URL = os.environ["TEXTING_DATABASE_URL"]
 SECRET_KEY = os.environ["TEXTING_SECRET_KEY"]
 engine = create_engine(DATABASE_URL, pool_pre_ping=True, pool_size=5, max_overflow=5)
 app = FastAPI(title="Texting OS", docs_url=None, redoc_url=None)
+app.include_router(build_auth_router(engine))
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, session_cookie="texting_admin", same_site="strict", https_only=False, max_age=60 * 60 * 8)
 app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="static")
 
