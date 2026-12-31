@@ -6,6 +6,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -157,7 +158,7 @@ private fun TextingApp() {
                     }) { Text("Check for updates") }
                 }
             }
-            if (updateStatus.isNotBlank()) {
+            if (updateStatus.isNotBlank() && !showIntro) {
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
