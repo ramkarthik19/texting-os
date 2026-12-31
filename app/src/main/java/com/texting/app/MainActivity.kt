@@ -115,6 +115,13 @@ private fun TextingApp() {
                         Button(onClick = { showOtp = true }, modifier = Modifier.fillMaxWidth(), enabled = countryCode.startsWith("+") && countryCode.length > 1 && phone.length >= 8) { Text("Continue") }
                         Spacer(Modifier.height(12.dp))
                         Text("Verification will connect when the server is ready. No SMS is sent in this prototype.", color = muted, style = MaterialTheme.typography.bodySmall)
+                        if (BuildConfig.DEBUG) {
+                            Spacer(Modifier.height(18.dp))
+                            TextButton(onClick = { verified = true; showOtp = false; screen = "chats" }, modifier = Modifier.fillMaxWidth()) {
+                                Text("Preview app without verification")
+                            }
+                            Text("Development preview only. This does not create or verify an account.", color = muted, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                        }
                     }
                 }
                 !verified && showOtp -> {
