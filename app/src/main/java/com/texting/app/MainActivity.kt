@@ -58,6 +58,9 @@ private fun TextingApp() {
     val scope = rememberCoroutineScope()
     var updateStatus by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
+    var countryCode by remember { mutableStateOf("+91") }
+    var otp by remember { mutableStateOf("") }
+    var showOtp by remember { mutableStateOf(false) }
     var signedIn by remember { mutableStateOf(false) }
     var showIntro by remember { mutableStateOf(true) }
     val dark = isSystemInDarkTheme()
@@ -82,36 +85,38 @@ private fun TextingApp() {
             AnalogBackground(dark = dark)
             if (showIntro) {
                 IntroScreen(onContinue = { showIntro = false })
-            } else if (!signedIn) {
-                Column(
-                    modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp),
-                    verticalArrangement = Arrangement.Center
-                ) {
+            } else if (!signedIn && !showOtp) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 28.dp), verticalArrangement = Arrangement.Center) {
                     Text("Texting", fontSize = 40.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.SansSerif, color = ink)
                     Spacer(Modifier.height(8.dp))
                     Text("Simple. Private. Just messages.", color = mutedInk, fontFamily = FontFamily.SansSerif)
                     Spacer(Modifier.height(36.dp))
-                    Text("Get started", style = MaterialTheme.typography.headlineSmall, color = ink, fontFamily = FontFamily.SansSerif)
+                    Text("Your phone number", style = MaterialTheme.typography.headlineSmall, color = ink, fontFamily = FontFamily.SansSerif)
                     Spacer(Modifier.height(8.dp))
-                    Text("Enter your phone number to begin.", color = ink, fontFamily = FontFamily.SansSerif)
+                    Text("We'll use this number for your account.", color = mutedInk, fontFamily = FontFamily.SansSerif)
                     Spacer(Modifier.height(20.dp))
-                    OutlinedTextField(
-                        value = phone,
-                        onValueChange = { phone = it.filter(Char::isDigit).take(15) },
-                        modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Phone number") },
-                        placeholder = { Text("Include country code") },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                        singleLine = true
-                    )
-                    Spacer(Modifier.height(16.dp))
-                    Button(
-                        onClick = { if (phone.length >= 8) signedIn = true },
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = phone.length >= 8
-                    ) { Text("Continue") }
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(value = countryCode, onValueChange = { value -> countryCode = value.filter { it.isDigit() || it == '+' }.take(4).let { if (it.isEmpty()) "+" else if (it.startsWith("+")) it else "+$it" } }, modifier = Modifier.weight(0.32f), label = { Text("Code") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
+                        OutlinedTextField(value = phone, onValueChange = { phone = it.filter(Char::isDigit).take(15) }, modifier = Modifier.weight(0.68f), label = { Text("Mobile number") }, placeholder = { Text("Enter number") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    Button(onClick = { showOtp = true; otp = "" }, modifier = Modifier.fillMaxWidth(), enabled = countryCode.length >= 2 && phone.length >= 8) { Text("Continue") }
                     Spacer(Modifier.height(12.dp))
-                    Text("Prototype only — account verification is not connected yet.", color = mutedInk, style = MaterialTheme.typography.bodySmall)
+                    Text("Phone verification will be enabled when the server is connected.", color = mutedInk, style = MaterialTheme.typography.bodySmall)
+                }
+            } else if (!signedIn && showOtp) {
+                Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp), verticalArrangement = Arrangement.Center) {
+                    TextButton(onClick = { showOtp = false; otp = "" }) { Text("Back") }
+                    Spacer(Modifier.height(18.dp))
+                    Text("Verify your number", style = MaterialTheme.typography.headlineSmall, color = ink, fontFamily = FontFamily.SansSerif)
+                    Spacer(Modifier.height(8.dp))
+                    Text("Enter the six-digit code for $countryCode $phone.", color = mutedInk)
+                    Spacer(Modifier.height(22.dp))
+                    OutlinedTextField(value = otp, onValueChange = { otp = it.filter(Char::isDigit).take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Verification code") }, placeholder = { Text("6-digit code") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), singleLine = true)
+                    Spacer(Modifier.height(16.dp))
+                    Button(onClick = {}, modifier = Modifier.fillMaxWidth(), enabled = false) { Text("Verify") }
+                    Spacer(Modifier.height(12.dp))
+                    Text("OTP sending and verification will be connected to your Raspberry Pi server. No code has been sent yet.", color = mutedInk, style = MaterialTheme.typography.bodySmall)
                 }
             } else {
                 Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp)) {
@@ -120,7 +125,7 @@ private fun TextingApp() {
                             Text("Texting", fontSize = 34.sp, fontWeight = FontWeight.Bold, color = ink, fontFamily = FontFamily.SansSerif)
                             Text("Your conversations", color = mutedInk)
                         }
-                        TextButton(onClick = { signedIn = false }) { Text("Sign out") }
+                        TextButton(onClick = { signedIn = false; showOtp = false; otp = "" }) { Text("Sign out") }
                     }
                     Spacer(Modifier.height(24.dp))
                     androidx.compose.foundation.lazy.LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
