@@ -70,15 +70,6 @@ def build_auth_router(engine):
         admin_phone = os.getenv("TEXTING_ADMIN_ALERT_PHONE", "").strip()
         now = int(time.time())
         with engine.begin() as conn:
-            conn.execute(text("""
-                CREATE TABLE IF NOT EXISTS phone_otp (
-                    phone_number VARCHAR(16) PRIMARY KEY,
-                    code_digest CHAR(64) NOT NULL,
-                    expires_at BIGINT NOT NULL,
-                    attempts INTEGER NOT NULL DEFAULT 0,
-                    sent_at BIGINT NOT NULL
-                )
-            """))
             row = conn.execute(text("SELECT sent_at FROM phone_otp WHERE phone_number=:p"), {"p": phone}).first()
             if row and now - row.sent_at < RESEND_WAIT_SECONDS:
                 raise HTTPException(status_code=429, detail="Please wait before requesting another code")
@@ -108,20 +99,25 @@ def build_auth_router(engine):
             raise HTTPException(status_code=422, detail="Invalid phone number")
         secret = _config("TEXTING_OTP_HMAC_SECRET")
         now = int(time.time())
+        error = None
         with engine.begin() as conn:
             row = conn.execute(text("""
                 SELECT code_digest,expires_at,attempts FROM phone_otp WHERE phone_number=:p FOR UPDATE
             """), {"p": phone}).mappings().first()
             if not row:
-                raise HTTPException(status_code=400, detail="Request a new verification code")
-            if row["expires_at"] < now or row["attempts"] >= MAX_ATTEMPTS:
+                error = "Request a new verification code"
+            elif row["expires_at"] < now or row["attempts"] >= MAX_ATTEMPTS:
                 conn.execute(text("DELETE FROM phone_otp WHERE phone_number=:p"), {"p": phone})
-                raise HTTPException(status_code=400, detail="Code expired or attempt limit reached")
-            candidate = hmac.new(secret.encode(), f"{phone}:{payload.code}".encode(), hashlib.sha256).hexdigest()
-            if not hmac.compare_digest(candidate, row["code_digest"]):
-                conn.execute(text("UPDATE phone_otp SET attempts=attempts+1 WHERE phone_number=:p"), {"p": phone})
-                raise HTTPException(status_code=400, detail="Incorrect verification code")
-            conn.execute(text("DELETE FROM phone_otp WHERE phone_number=:p"), {"p": phone})
+                error = "Code expired or attempt limit reached"
+            else:
+                candidate = hmac.new(secret.encode(), f"{phone}:{payload.code}".encode(), hashlib.sha256).hexdigest()
+                if not hmac.compare_digest(candidate, row["code_digest"]):
+                    conn.execute(text("UPDATE phone_otp SET attempts=attempts+1 WHERE phone_number=:p"), {"p": phone})
+                    error = "Incorrect verification code"
+                else:
+                    conn.execute(text("DELETE FROM phone_otp WHERE phone_number=:p"), {"p": phone})
+        if error:
+            raise HTTPException(status_code=400, detail=error)
         # This milestone verifies the phone. A signed access-token/user-registration
         # flow is the next implementation step; do not treat this response as a session.
         return {"status": "phone_verified", "phone_number": phone}
