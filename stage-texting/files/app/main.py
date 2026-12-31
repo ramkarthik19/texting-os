@@ -25,6 +25,15 @@ app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="stati
 
 def init_db():
     with engine.begin() as conn:
+        conn.execute(text("""
+            CREATE TABLE IF NOT EXISTS phone_otp (
+                phone_number VARCHAR(16) PRIMARY KEY,
+                code_digest CHAR(64) NOT NULL,
+                expires_at BIGINT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                sent_at BIGINT NOT NULL
+            )
+        """))
         conn.execute(text("CREATE TABLE IF NOT EXISTS admin_account (id SERIAL PRIMARY KEY, username VARCHAR(80) UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())"))
         conn.execute(text("CREATE TABLE IF NOT EXISTS system_metadata (key VARCHAR(100) PRIMARY KEY, value TEXT NOT NULL)"))
         conn.execute(text("INSERT INTO system_metadata(key,value) VALUES ('schema_version','0.1') ON CONFLICT (key) DO NOTHING"))
