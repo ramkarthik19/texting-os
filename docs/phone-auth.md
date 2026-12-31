@@ -39,3 +39,10 @@ Codes expire after five minutes. Resends are limited to one per phone every 60 s
 This is an initial development implementation, not a production-ready public authentication service. Before internet exposure, add HTTPS, IP/device rate limits, abuse monitoring, provider delivery-status handling, automated tests, audit events, account registration, signed short-lived access/refresh tokens, and a reviewed recovery/device-change process. Consider a managed verification provider if operating a custom OTP service becomes too costly or difficult.
 
 The owner alert deliberately does not disclose the OTP. Sharing a login code with an administrator would let that administrator impersonate users and would undermine account security.
+
+
+## Manual development mode (no SMS)
+
+For a private development server only, set `TEXTING_OTP_MODE=development` and `TEXTING_OTP_HMAC_SECRET` in `/etc/texting/texting.env`. Restart `texting.service` after changing the environment. In this mode the server skips Twilio and includes `development_code` in the response to `/api/v1/auth/otp/request`. Submit that six-digit value to `/api/v1/auth/otp/verify` to exercise the real server-side HMAC, expiry, and attempt checks without sending an SMS.
+
+**Never enable development mode on an internet-facing or production server.** The code is returned to the API caller, so anyone able to call the endpoint can read it. The default mode is `sms`. Keep the API on a trusted private network only.
