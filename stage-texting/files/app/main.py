@@ -26,8 +26,8 @@ app.mount("/static", StaticFiles(directory=str(APP_DIR / "static")), name="stati
 def init_db():
     with engine.begin() as conn:
         conn.execute(text("""
-            CREATE TABLE IF NOT EXISTS phone_otp (
-                phone_number VARCHAR(16) PRIMARY KEY,
+            CREATE TABLE IF NOT EXISTS email_otp (
+                email VARCHAR(254) PRIMARY KEY,
                 code_digest CHAR(64) NOT NULL,
                 expires_at BIGINT NOT NULL,
                 attempts INTEGER NOT NULL DEFAULT 0,
