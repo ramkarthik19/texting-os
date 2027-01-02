@@ -65,9 +65,8 @@ private fun TextingApp() {
     val card = if (dark) Color(0xFF303D34).copy(alpha = 0.94f) else Color(0xFFF9F5E9).copy(alpha = 0.96f)
     var updateStatus by remember { mutableStateOf("") }
     var showIntro by remember { mutableStateOf(true) }
-    var phone by remember { mutableStateOf("") }
-    var countryCode by remember { mutableStateOf("+91") }
-    var otp by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+        var otp by remember { mutableStateOf("") }
     var showOtp by remember { mutableStateOf(false) }
     var verified by remember { mutableStateOf(false) }
     var screen by remember { mutableStateOf("chats") }
@@ -103,18 +102,15 @@ private fun TextingApp() {
                         Spacer(Modifier.height(8.dp))
                         Text("Simple. Private. Just messages.", color = muted)
                         Spacer(Modifier.height(36.dp))
-                        Text("Your phone number", style = MaterialTheme.typography.headlineSmall, color = ink)
+                        Text("Your email address", style = MaterialTheme.typography.headlineSmall, color = ink)
                         Spacer(Modifier.height(8.dp))
-                        Text("Use your number to set up your account.", color = muted)
+                        Text("Use your email to set up your account.", color = muted)
                         Spacer(Modifier.height(20.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            OutlinedTextField(value = countryCode, onValueChange = { v -> countryCode = v.filter { it.isDigit() || it == '+' }.take(4) }, modifier = Modifier.weight(0.32f), label = { Text("Code") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
-                            OutlinedTextField(value = phone, onValueChange = { phone = it.filter(Char::isDigit).take(15) }, modifier = Modifier.weight(0.68f), label = { Text("Mobile number") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone), singleLine = true)
-                        }
+                        OutlinedTextField(value = email, onValueChange = { email = it.trim().take(254) }, modifier = Modifier.fillMaxWidth(), label = { Text("Email address") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), singleLine = true)
                         Spacer(Modifier.height(18.dp))
-                        Button(onClick = { showOtp = true }, modifier = Modifier.fillMaxWidth(), enabled = countryCode.startsWith("+") && countryCode.length > 1 && phone.length >= 8) { Text("Continue") }
+                        Button(onClick = { showOtp = true }, modifier = Modifier.fillMaxWidth(), enabled = email.contains("@") && email.substringAfter("@").contains(".")) { Text("Continue") }
                         Spacer(Modifier.height(12.dp))
-                        Text("Verification will connect when the server is ready. No SMS is sent in this prototype.", color = muted, style = MaterialTheme.typography.bodySmall)
+                        Text("Email verification will connect to your server next.", color = muted, style = MaterialTheme.typography.bodySmall)
                         if (BuildConfig.DEBUG) {
                             Spacer(Modifier.height(18.dp))
                             TextButton(onClick = { verified = true; showOtp = false; screen = "chats" }, modifier = Modifier.fillMaxWidth()) {
@@ -128,15 +124,15 @@ private fun TextingApp() {
                     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp), verticalArrangement = Arrangement.Center) {
                         TextButton(onClick = { showOtp = false; otp = "" }) { Text("Back") }
                         Spacer(Modifier.height(18.dp))
-                        Text("Verify your number", style = MaterialTheme.typography.headlineSmall, color = ink)
+                        Text("Verify your email", style = MaterialTheme.typography.headlineSmall, color = ink)
                         Spacer(Modifier.height(8.dp))
-                        Text("Enter the six-digit code for $countryCode $phone.", color = muted)
+                        Text("Enter the six-digit code sent to $email.", color = muted)
                         Spacer(Modifier.height(22.dp))
                         OutlinedTextField(value = otp, onValueChange = { otp = it.filter(Char::isDigit).take(6) }, modifier = Modifier.fillMaxWidth(), label = { Text("Verification code") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), singleLine = true)
                         Spacer(Modifier.height(16.dp))
                         Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Verify") }
                         Spacer(Modifier.height(12.dp))
-                        Text("OTP sending and verification are not connected yet.", color = muted, style = MaterialTheme.typography.bodySmall)
+                        Text("Email OTP sending and verification are not connected yet.", color = muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 screen == "chat" -> {
@@ -213,7 +209,7 @@ private fun TextingApp() {
                         Spacer(Modifier.height(12.dp))
                         OutlinedTextField(value = about, onValueChange = { about = it.take(80) }, modifier = Modifier.fillMaxWidth(), label = { Text("About") }, singleLine = true)
                         Spacer(Modifier.height(12.dp))
-                        Text("Phone: $countryCode $phone", color = muted)
+                        Text("Email: $email", color = muted)
                         Text("Profile changes are stored only on this screen for now.", color = muted, style = MaterialTheme.typography.bodySmall)
                     }
                 }
